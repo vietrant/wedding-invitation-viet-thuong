@@ -20,7 +20,12 @@
     html {
       scroll-snap-type: y proximity;
       scroll-behavior: smooth;
-      scrollbar-gutter: stable;
+      scrollbar-width: none;
+    }
+
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar {
+      display: none;
     }
 
     html.scroll-locked {
@@ -61,6 +66,7 @@
       min-height: 520px;
       overflow: hidden;
       scroll-snap-align: start;
+      border: 0;
     }
 
     .video-stage {
@@ -318,6 +324,9 @@
     }
 
     .venue-address-detail {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       letter-spacing: 0;
       word-spacing: normal;
       white-space: normal;
@@ -330,10 +339,6 @@
 
     .venue-number {
       white-space: nowrap;
-    }
-
-    .venue-number-label {
-      margin-right: 2px;
     }
 
     .venue-label {
@@ -353,6 +358,8 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      position: relative;
+      z-index: 20;
       min-height: 42px;
       margin-top: 8px;
       padding: 10px 24px;
@@ -574,6 +581,7 @@
         id="invitation-video"
         playsinline
         preload="auto"
+        poster="video-poster.jpg"
         disablepictureinpicture
         disableremoteplayback
         aria-label="Video thiệp cưới">
@@ -636,7 +644,7 @@
           <span class="venue-label">Địa điểm</span>
           <span class="venue-home">Tại tư gia nhà trai</span>
           <span class="venue-address-detail">
-            <span class="venue-address-line"><span class="venue-number"><span class="venue-number-label">Số</span>154,</span> Xuân Quang, phường Gia Sàng</span>
+            <span class="venue-address-line">Số 154, Xuân Quang, phường Gia Sàng</span>
             <span>Tỉnh Thái Nguyên</span>
           </span>
         </div>
