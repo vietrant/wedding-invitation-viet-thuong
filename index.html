@@ -1,0 +1,932 @@
+<!doctype html>
+<html lang="vi" class="scroll-locked">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F6F0ED">
+  <title>Thiệp cưới | Việt &amp; Thương</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Georgia, "Times New Roman", serif;
+      color: #4a453b;
+      background: #F6F0ED;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-snap-type: y proximity;
+      scroll-behavior: smooth;
+      scrollbar-gutter: stable;
+    }
+
+    html.scroll-locked {
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    body {
+      min-width: 320px;
+      margin: 0;
+      background: #F6F0ED;
+    }
+
+    .invitation-page {
+      width: min(100%, 480px);
+      margin: 0 auto;
+      overflow: hidden;
+      background: #F6F0ED;
+      box-shadow: 0 0 64px rgba(58, 48, 34, .12);
+    }
+
+    html.scroll-locked body {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100svh;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    .slide {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      height: 100svh;
+      min-height: 520px;
+      overflow: hidden;
+      scroll-snap-align: start;
+    }
+
+    .video-stage {
+      display: block;
+      padding: 0;
+      border: 0;
+      color: #fffaf3;
+      background: #F6F0ED;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .video-stage:focus-visible {
+      outline: 2px solid #fffaf3;
+      outline-offset: -6px;
+    }
+
+    .video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      background: #F6F0ED;
+    }
+
+    .error {
+      position: absolute;
+      z-index: 1;
+      right: 28px;
+      bottom: 28px;
+      left: 28px;
+      margin: 0;
+      color: #fffaf3;
+      font: 13px/1.5 Arial, sans-serif;
+      text-align: center;
+      text-shadow: 0 1px 5px #000;
+    }
+
+    .error[hidden] {
+      display: none;
+    }
+
+    .floating-heart {
+      position: fixed;
+      z-index: 10;
+      color: #c87984;
+      font: 28px/1 Georgia, serif;
+      pointer-events: none;
+      text-shadow: 0 2px 8px rgba(107, 57, 67, .24);
+      user-select: none;
+      animation: heart-float 1.2s ease-out forwards;
+    }
+
+    .music-toggle {
+      position: fixed;
+      z-index: 13;
+      right: max(16px, calc((100vw - 480px) / 2 + 16px));
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+      display: grid;
+      width: 52px;
+      height: 52px;
+      place-items: center;
+      padding: 0;
+      border: 1px solid rgba(126, 104, 76, .45);
+      border-radius: 50%;
+      color: #514638;
+      background: #F6F0ED;
+      box-shadow: 0 4px 16px rgba(58, 48, 34, .18);
+      cursor: pointer;
+      font: 28px/1 Georgia, serif;
+      touch-action: manipulation;
+    }
+
+    .music-toggle[aria-pressed="true"] {
+      color: #fffaf3;
+      background: #887354;
+    }
+
+    .music-toggle[aria-pressed="false"]::after {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 36px;
+      height: 2px;
+      border-radius: 2px;
+      background: currentColor;
+      content: "";
+      transform: translate(-50%, -50%) rotate(-45deg);
+    }
+
+    .music-toggle:focus-visible {
+      outline: 2px solid #887354;
+      outline-offset: 3px;
+    }
+
+    .music-toggle:disabled {
+      cursor: not-allowed;
+      opacity: .6;
+    }
+
+    .music-error {
+      position: fixed;
+      z-index: 12;
+      right: max(16px, calc((100vw - 480px) / 2 + 16px));
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 78px);
+      width: min(280px, calc(100vw - 32px));
+      padding: 12px 14px;
+      border: 1px solid rgba(126, 104, 76, .35);
+      border-radius: 12px;
+      color: #514638;
+      background: #F6F0ED;
+      box-shadow: 0 8px 24px rgba(58, 48, 34, .2);
+      font: 13px/1.45 Arial, sans-serif;
+    }
+
+    .music-error[hidden] {
+      display: none;
+    }
+
+    .music-error a {
+      display: inline-block;
+      margin-top: 6px;
+      color: #715c3f;
+      font-weight: 700;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      clip-path: inset(50%);
+    }
+
+    @keyframes heart-float {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(.55);
+      }
+
+      18% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.15);
+      }
+
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--heart-drift)), -110px) scale(.82);
+      }
+    }
+
+    .invitation-slide {
+      background: #F6F0ED url("anh 2.png") center / cover no-repeat;
+    }
+
+    h1,
+    h2,
+    p {
+      overflow-wrap: anywhere;
+    }
+
+    .event-slide {
+      display: grid;
+      place-items: center;
+      padding: 42px 26px;
+      text-align: center;
+      color: #514638;
+      background: #F6F0ED;
+    }
+
+    .event-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(16px, 3vh, 26px);
+      width: min(100%, 380px);
+    }
+
+    .event-invitation {
+      margin: 0;
+      color: #887354;
+      font-family: "Corinthia", cursive;
+      font-size: clamp(26px, 8vw, 36px);
+      font-weight: 400;
+      line-height: 1;
+    }
+
+    .event-couple {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 0;
+      color: #514638;
+      font-family: "Corinthia", cursive;
+      font-size: clamp(46px, 14vw, 64px);
+      font-weight: 500;
+      line-height: 1.15;
+    }
+
+    .event-couple-ampersand {
+      color: #a58b68;
+      font-size: .75em;
+    }
+
+    .event-date-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: center;
+      width: min(100%, 350px);
+      padding: 16px 0;
+      border-block: 1px solid rgba(126, 104, 76, .35);
+      font-family: "Great Vibes", cursive;
+    }
+
+    .event-time {
+      font-size: clamp(24px, 6.5vw, 32px);
+      white-space: nowrap;
+    }
+
+    .event-date,
+    .event-weekday {
+      font-size: clamp(25px, 6.5vw, 32px);
+      line-height: 1.15;
+    }
+
+    .event-date {
+      border-inline: 1px solid rgba(126, 104, 76, .25);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(34px, 9vw, 42px);
+    }
+
+    .event-date span {
+      animation: bubble-pulse 2.4s ease-in-out infinite;
+    }
+
+    .event-date span,
+    .event-weekday span {
+      display: block;
+    }
+
+    .venue-address {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      margin: 0;
+      max-width: 300px;
+      font-family: "Old Standard TT", Georgia, "Times New Roman", serif;
+      font-size: 18px;
+      line-height: 1.6;
+    }
+
+    .venue-address-detail {
+      letter-spacing: 0;
+      word-spacing: normal;
+      white-space: normal;
+      font-kerning: normal;
+    }
+
+    .venue-address-line {
+      white-space: nowrap;
+    }
+
+    .venue-number {
+      white-space: nowrap;
+    }
+
+    .venue-number-label {
+      margin-right: 2px;
+    }
+
+    .venue-label {
+      font-family: "Old Standard TT", Georgia, "Times New Roman", serif;
+      font-size: 20px;
+      font-weight: 400;
+    }
+
+    .venue-home {
+      font-family: "Old Standard TT", Georgia, "Times New Roman", serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: .5px;
+    }
+
+    .direction-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      margin-top: 8px;
+      padding: 10px 24px;
+      border: 1px solid #887354;
+      border-radius: 999px;
+      color: #514638;
+      background: #F6F0ED;
+      font: 700 16px/1 Georgia, "Times New Roman", serif;
+      text-decoration: none;
+      box-shadow: 0 4px 14px rgba(58, 48, 34, .10);
+    }
+
+    .lunar-date {
+      margin: 0;
+      font-family: "Great Vibes", cursive;
+      font-size: clamp(22px, 5.5vw, 28px);
+      line-height: 1.3;
+    }
+
+    @keyframes bubble-pulse {
+      0%,
+      100% {
+        transform: scale(.94);
+      }
+
+      50% {
+        transform: scale(1.12);
+      }
+    }
+
+    .venue-address {
+      max-width: 300px;
+    }
+
+    .countdown-slide {
+      padding: 0;
+      color: #435348;
+      container-type: size;
+      background: #F6F0ED;
+    }
+
+    .countdown-art {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100cqw, 56.25cqh);
+      height: max(100cqh, 177.7778cqw);
+      aspect-ratio: 9 / 16;
+      container-type: inline-size;
+      transform: translate(-50%, -50%);
+    }
+
+    .countdown-background {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .countdown-values {
+      position: absolute;
+      top: 54.5%;
+      right: 2.5%;
+      left: 2.5%;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      transform: translateY(-50%);
+      text-align: center;
+    }
+
+    .countdown-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      gap: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .countdown-number {
+      font-size: clamp(18px, 5.2cqi, 27px);
+      line-height: 1;
+    }
+
+    .countdown-label {
+      font: clamp(7px, 2cqi, 10px)/1.2 Arial, sans-serif;
+    }
+
+    .gallery-slide {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      padding: 0;
+      background: #F6F0ED;
+    }
+
+    .gallery-carousel {
+      position: relative;
+      width: 100%;
+      max-width: none;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .gallery-track {
+      display: flex;
+      height: 100%;
+      transition: transform .45s cubic-bezier(.22, .61, .36, 1);
+      touch-action: pan-y;
+      will-change: transform;
+    }
+
+    .gallery-slide-item {
+      display: grid;
+      flex: 0 0 100%;
+      place-items: center;
+      margin: 0;
+      min-width: 0;
+      height: 100%;
+      padding: 0;
+    }
+
+    .gallery-slide-item img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .gallery-arrow {
+      position: absolute;
+      z-index: 3;
+      top: 50%;
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      color: rgba(81, 70, 56, .92);
+      background: transparent;
+      cursor: pointer;
+      font: 38px/1 Georgia, serif;
+      text-shadow: 0 1px 8px rgba(246, 240, 237, .9);
+      transform: translateY(-50%);
+    }
+
+    .gallery-arrow-prev {
+      left: 8px;
+    }
+
+    .gallery-arrow-next {
+      right: 8px;
+    }
+
+    .gallery-dots {
+      position: absolute;
+      z-index: 3;
+      right: 0;
+      bottom: 8px;
+      left: 0;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .gallery-dot {
+      width: 7px;
+      height: 7px;
+      padding: 0;
+      border: 1px solid #685842;
+      border-radius: 50%;
+      background: rgba(246, 240, 237, .78);
+      pointer-events: auto;
+    }
+
+    .gallery-dot.is-active {
+      background: #685842;
+    }
+
+    @media (max-width: 480px) {
+      .invitation-page {
+        width: 100%;
+        box-shadow: none;
+      }
+
+      .slide {
+        min-height: 480px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .event-date span {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="invitation-page" aria-label="Thiệp cưới Việt và Thương">
+    <section
+      class="slide video-stage"
+      id="video-stage"
+      role="button"
+      tabindex="0"
+      aria-label="Chạm để phát video thiệp cưới Việt và Thương">
+      <video
+        class="video"
+        id="invitation-video"
+        playsinline
+        preload="auto"
+        disablepictureinpicture
+        disableremoteplayback
+        aria-label="Video thiệp cưới">
+        <source src="wedding-invitation.mp4" type="video/mp4">
+        Trình duyệt của bạn không hỗ trợ phát video.
+      </video>
+      <p class="error" id="video-error" role="status" hidden>
+        Không thể phát video. Vui lòng kiểm tra tệp wedding-invitation.mp4.
+      </p>
+    </section>
+
+    <section class="slide invitation-slide" aria-label="Thiệp cưới Việt và Thương"></section>
+
+    <section class="slide countdown-slide" aria-label="Đồng hồ đếm ngược đến ngày cưới">
+      <div class="countdown-art">
+        <img class="countdown-background" src="countdown.png" alt="">
+        <div class="countdown-values" aria-live="off">
+          <div class="countdown-unit">
+            <span class="countdown-number" id="countdown-days">00</span>
+            <span class="countdown-label">Ngày</span>
+          </div>
+          <div class="countdown-unit">
+            <span class="countdown-number" id="countdown-hours">00</span>
+            <span class="countdown-label">Giờ</span>
+          </div>
+          <div class="countdown-unit">
+            <span class="countdown-number" id="countdown-minutes">00</span>
+            <span class="countdown-label">Phút</span>
+          </div>
+          <div class="countdown-unit">
+            <span class="countdown-number" id="countdown-seconds">00</span>
+            <span class="countdown-label">Giây</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide event-slide" aria-label="Thời gian và địa điểm tiệc cưới">
+      <div class="event-content">
+        <p class="event-invitation">Kính mời tham dự<br>tiệc thân mật cùng chúng tôi</p>
+        <h2 class="event-couple">
+          <span>Trần Đức Việt</span>
+          <span class="event-couple-ampersand">&amp;</span>
+          <span>Nguyễn Thị Thương</span>
+        </h2>
+        <div class="event-date-grid">
+          <time class="event-time" datetime="2026-12-27T17:30">17 giờ 30</time>
+          <time class="event-date" datetime="2026-12-27">
+            <span>27</span>
+            <span>12</span>
+            <span>26</span>
+          </time>
+          <div class="event-weekday">
+            <span>Chủ</span>
+            <span>Nhật</span>
+          </div>
+        </div>
+        <p class="lunar-date">(Tức ngày 19 tháng 11 năm Bính Ngọ)</p>
+        <div class="venue-address">
+          <span class="venue-label">Địa điểm</span>
+          <span class="venue-home">Tại tư gia nhà trai</span>
+          <span class="venue-address-detail">
+            <span class="venue-address-line"><span class="venue-number"><span class="venue-number-label">Số</span>154,</span> Xuân Quang, phường Gia Sàng</span>
+            <span>Tỉnh Thái Nguyên</span>
+          </span>
+        </div>
+        <a class="direction-button" href="https://maps.app.goo.gl/FCKSqVbKt5KH5CsFA" target="_blank" rel="noopener noreferrer">Chỉ đường</a>
+      </div>
+    </section>
+
+    <section class="slide gallery-slide" aria-label="Album ảnh cưới Việt và Thương">
+      <div class="gallery-carousel" id="gallery-carousel" aria-label="Ảnh cưới Việt và Thương">
+        <div class="gallery-track" id="gallery-track">
+          <figure class="gallery-slide-item"><img src="anh cuoi/IMG_0366.JPG" alt="Ảnh cưới Việt và Thương 1" draggable="false"></figure>
+          <figure class="gallery-slide-item"><img src="anh cuoi/IMG_0373.JPG" alt="Ảnh cưới Việt và Thương 2" draggable="false"></figure>
+          <figure class="gallery-slide-item"><img src="anh cuoi/IMG_0376.JPG" alt="Ảnh cưới Việt và Thương 3" draggable="false"></figure>
+          <figure class="gallery-slide-item"><img src="anh cuoi/IMG_0393.JPG" alt="Ảnh cưới Việt và Thương 4" draggable="false"></figure>
+          <figure class="gallery-slide-item"><img src="anh cuoi/IMG_0476.JPG" alt="Ảnh cưới Việt và Thương 5" draggable="false"></figure>
+          <figure class="gallery-slide-item"><img src="anh cuoi/IMG_0507.JPG" alt="Ảnh cưới Việt và Thương 6" draggable="false"></figure>
+        </div>
+        <button class="gallery-arrow gallery-arrow-prev" type="button" aria-label="Ảnh trước">&lt;</button>
+        <button class="gallery-arrow gallery-arrow-next" type="button" aria-label="Ảnh tiếp theo">&gt;</button>
+        <div class="gallery-dots" aria-label="Chọn ảnh">
+          <button class="gallery-dot is-active" type="button" aria-label="Ảnh 1" aria-current="true"></button>
+          <button class="gallery-dot" type="button" aria-label="Ảnh 2"></button>
+          <button class="gallery-dot" type="button" aria-label="Ảnh 3"></button>
+          <button class="gallery-dot" type="button" aria-label="Ảnh 4"></button>
+          <button class="gallery-dot" type="button" aria-label="Ảnh 5"></button>
+          <button class="gallery-dot" type="button" aria-label="Ảnh 6"></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <audio id="background-music" src="mbg.mp3" preload="metadata" loop hidden></audio>
+  <button
+    class="music-toggle"
+    id="music-toggle"
+    type="button"
+    aria-label="Bật nhạc"
+    aria-pressed="false"
+    title="Bật nhạc">
+    <span aria-hidden="true">♫</span>
+  </button>
+  <div class="music-error" id="music-error" role="alert" hidden>
+    Không thể phát tệp nhạc mbg.mp3. Kiểm tra tệp nhạc và thử lại.
+  </div>
+  <p class="visually-hidden" id="music-status" role="status" aria-live="polite"></p>
+
+  <script>
+    const video = document.querySelector("#invitation-video");
+    const videoStage = document.querySelector("#video-stage");
+    const errorMessage = document.querySelector("#video-error");
+    const musicToggle = document.querySelector("#music-toggle");
+    const backgroundMusic = document.querySelector("#background-music");
+    const musicError = document.querySelector("#music-error");
+    const musicStatus = document.querySelector("#music-status");
+    const musicTargetVolume = backgroundMusic.volume;
+    const countdownTarget = new Date(2026, 11, 27, 0, 0, 0);
+    backgroundMusic.volume = 0;
+    const countdownUnits = {
+      days: document.querySelector("#countdown-days"),
+      hours: document.querySelector("#countdown-hours"),
+      minutes: document.querySelector("#countdown-minutes"),
+      seconds: document.querySelector("#countdown-seconds")
+    };
+    document.addEventListener("pointerdown", (event) => {
+      const heart = document.createElement("span");
+      heart.className = "floating-heart";
+      heart.setAttribute("aria-hidden", "true");
+      heart.textContent = "♥";
+      heart.style.left = `${event.clientX}px`;
+      heart.style.top = `${event.clientY}px`;
+      heart.style.setProperty("--heart-drift", `${Math.round(Math.random() * 48 - 24)}px`);
+      heart.addEventListener("animationend", () => heart.remove(), { once: true });
+      document.body.append(heart);
+    }, { passive: true });
+
+    let hasStarted = false;
+    let hasEnded = false;
+    let hasMediaError = false;
+    let scrollUnlockTimer;
+    let musicEnabled = false;
+    let musicFadeElapsed = 0;
+    let musicFadeFrame = null;
+    let musicFadeLastTime = null;
+
+    function handleMusicPlayError(error) {
+      if (!musicEnabled) return;
+      musicEnabled = false;
+      updateMusicToggle();
+
+      if (error.name === "NotAllowedError") {
+        musicStatus.textContent = "Trình duyệt chặn tự phát nhạc. Chạm nút nhạc để bật.";
+        return;
+      }
+
+      musicError.hidden = false;
+      musicStatus.textContent = "Không thể phát tệp nhạc mbg.mp3.";
+    }
+
+    function playMusic() {
+      backgroundMusic.play().catch(handleMusicPlayError);
+    }
+
+    function advanceMusicFade(timestamp) {
+      musicFadeFrame = null;
+      if (!musicEnabled || backgroundMusic.paused) {
+        musicFadeLastTime = null;
+        return;
+      }
+
+      if (musicFadeLastTime !== null) {
+        musicFadeElapsed += timestamp - musicFadeLastTime;
+      }
+      musicFadeLastTime = timestamp;
+
+      const progress = Math.min(musicFadeElapsed / 2000, 1);
+      backgroundMusic.volume = musicTargetVolume * progress;
+      if (progress < 1) {
+        musicFadeFrame = window.requestAnimationFrame(advanceMusicFade);
+      }
+    }
+
+    function continueMusicFade() {
+      if (musicFadeElapsed >= 2000 || musicFadeFrame !== null) return;
+      musicFadeLastTime = null;
+      musicFadeFrame = window.requestAnimationFrame(advanceMusicFade);
+    }
+
+    function updateMusicToggle() {
+      musicToggle.setAttribute("aria-pressed", String(musicEnabled));
+      musicToggle.setAttribute("aria-label", musicEnabled ? "Tắt nhạc" : "Bật nhạc");
+      musicToggle.title = musicEnabled ? "Tắt nhạc" : "Bật nhạc";
+    }
+
+    function setMusicEnabled(enabled) {
+      musicEnabled = enabled;
+      updateMusicToggle();
+
+      if (!enabled) {
+        backgroundMusic.pause();
+        musicStatus.textContent = "Nhạc đã tắt.";
+        return;
+      }
+
+      musicError.hidden = true;
+      musicStatus.textContent = "Đang phát nhạc.";
+      playMusic();
+    }
+
+    musicToggle.addEventListener("click", () => {
+      setMusicEnabled(!musicEnabled);
+    });
+
+    backgroundMusic.addEventListener("error", () => {
+      musicEnabled = false;
+      updateMusicToggle();
+      musicError.hidden = false;
+      musicStatus.textContent = "Không thể tải tệp nhạc mbg.mp3.";
+    });
+
+    backgroundMusic.addEventListener("playing", () => {
+      if (musicEnabled) {
+        musicStatus.textContent = "Đang phát nhạc.";
+        continueMusicFade();
+      }
+    });
+
+    const galleryTrack = document.querySelector("#gallery-track");
+    const galleryCarousel = document.querySelector("#gallery-carousel");
+    const galleryDots = Array.from(document.querySelectorAll(".gallery-dot"));
+    const gallerySlideCount = galleryDots.length;
+    let galleryIndex = 0;
+    let galleryTouchStartX = null;
+
+    function showGallerySlide(index) {
+      galleryIndex = (index + gallerySlideCount) % gallerySlideCount;
+      galleryTrack.style.transform = `translateX(${-galleryIndex * 100}%)`;
+      galleryDots.forEach((dot, dotIndex) => {
+        const isActive = dotIndex === galleryIndex;
+        dot.classList.toggle("is-active", isActive);
+        if (isActive) dot.setAttribute("aria-current", "true");
+        else dot.removeAttribute("aria-current");
+      });
+    }
+
+    document.querySelector(".gallery-arrow-prev").addEventListener("click", () => {
+      showGallerySlide(galleryIndex - 1);
+    });
+
+    document.querySelector(".gallery-arrow-next").addEventListener("click", () => {
+      showGallerySlide(galleryIndex + 1);
+    });
+
+    galleryDots.forEach((dot, dotIndex) => {
+      dot.addEventListener("click", () => showGallerySlide(dotIndex));
+    });
+
+    galleryCarousel.addEventListener("touchstart", (event) => {
+      galleryTouchStartX = event.changedTouches[0].clientX;
+    }, { passive: true });
+
+    galleryCarousel.addEventListener("touchend", (event) => {
+      if (galleryTouchStartX === null) return;
+      const distance = event.changedTouches[0].clientX - galleryTouchStartX;
+      galleryTouchStartX = null;
+      if (Math.abs(distance) < 45) return;
+      showGallerySlide(galleryIndex + (distance < 0 ? 1 : -1));
+    }, { passive: true });
+
+    showGallerySlide(0);
+
+    function updateCountdown() {
+      const remainingSeconds = Math.max(0, Math.floor((countdownTarget.getTime() - Date.now()) / 1000));
+      const days = Math.floor(remainingSeconds / 86400);
+      const hours = Math.floor((remainingSeconds % 86400) / 3600);
+      const minutes = Math.floor((remainingSeconds % 3600) / 60);
+      const seconds = remainingSeconds % 60;
+
+      countdownUnits.days.textContent = String(days).padStart(2, "0");
+      countdownUnits.hours.textContent = String(hours).padStart(2, "0");
+      countdownUnits.minutes.textContent = String(minutes).padStart(2, "0");
+      countdownUnits.seconds.textContent = String(seconds).padStart(2, "0");
+    }
+
+    updateCountdown();
+    window.setInterval(updateCountdown, 1000);
+
+    function unlockScrollAfterDelay() {
+      if (scrollUnlockTimer) return;
+      scrollUnlockTimer = window.setTimeout(() => {
+        document.documentElement.classList.remove("scroll-locked");
+      }, 5000);
+    }
+
+    async function startInvitation() {
+      if (hasStarted) return;
+      hasStarted = true;
+      setMusicEnabled(true);
+
+      if (hasMediaError) {
+        errorMessage.hidden = false;
+        unlockScrollAfterDelay();
+        return;
+      }
+
+      try {
+        await video.play();
+      } catch {
+        errorMessage.hidden = false;
+        unlockScrollAfterDelay();
+      }
+    }
+
+    videoStage.addEventListener("click", startInvitation);
+
+    videoStage.addEventListener("keydown", (event) => {
+      if (event.code === "Enter" || event.code === "Space") {
+        event.preventDefault();
+        startInvitation();
+      }
+    });
+
+    video.addEventListener("error", () => {
+      hasMediaError = true;
+      if (hasStarted) {
+        errorMessage.hidden = false;
+        unlockScrollAfterDelay();
+      }
+    });
+
+    video.addEventListener("playing", () => {
+      unlockScrollAfterDelay();
+    }, { once: true });
+
+    video.addEventListener("ended", () => {
+      hasEnded = true;
+    });
+
+    video.addEventListener("pause", () => {
+      const beforeEnd = !video.ended && video.currentTime < video.duration;
+      if (hasStarted && !hasEnded && !hasMediaError && video.readyState > 0 && beforeEnd) {
+        video.play().catch(() => {
+          errorMessage.hidden = false;
+        });
+      }
+    });
+
+    videoStage.addEventListener("contextmenu", (event) => {
+      event.preventDefault();
+    });
+
+  </script>
+</body>
+</html>
