@@ -41,7 +41,7 @@
     }
 
     .invitation-page {
-      width: min(100%, 420px);
+      width: min(100%, 480px);
       margin: 0 auto;
       overflow: hidden;
       background: #F6F0ED;
@@ -61,7 +61,7 @@
     .slide {
       position: relative;
       width: 100%;
-      aspect-ratio: 420 / 692;
+      aspect-ratio: 9 / 16;
       height: auto;
       min-height: 0;
       overflow: hidden;
@@ -125,7 +125,7 @@
     .music-toggle {
       position: fixed;
       z-index: 13;
-      right: max(16px, calc((100vw - 420px) / 2 + 16px));
+      right: max(16px, calc((100vw - 480px) / 2 + 16px));
       bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
       display: grid;
       width: 52px;
@@ -172,7 +172,7 @@
     .music-error {
       position: fixed;
       z-index: 12;
-      right: max(16px, calc((100vw - 420px) / 2 + 16px));
+      right: max(16px, calc((100vw - 480px) / 2 + 16px));
       bottom: calc(env(safe-area-inset-bottom, 0px) + 78px);
       width: min(280px, calc(100vw - 32px));
       padding: 12px 14px;
@@ -236,6 +236,9 @@
       display: grid;
       place-items: center;
       padding: 42px 26px;
+      height: auto;
+      min-height: 100vh;
+      min-height: 100svh;
       text-align: center;
       color: #514638;
       background: #F6F0ED;
@@ -265,7 +268,7 @@
       margin: 0;
       color: #514638;
       font-family: "Corinthia", cursive;
-      font-size: clamp(46px, 14vw, 64px);
+      font-size: clamp(46px, 10.5vh, 64px);
       font-weight: 500;
       line-height: 1.15;
     }
@@ -561,6 +564,12 @@
 
       .event-content {
         gap: clamp(10px, 2vh, 18px);
+      }
+    }
+
+    @media (min-width: 481px) {
+      .invitation-page {
+        width: min(100%, calc(100svh * 9 / 16));
       }
     }
 
