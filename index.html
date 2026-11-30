@@ -616,7 +616,9 @@
       <video
         class="video"
         id="invitation-video"
+        muted
         playsinline
+        webkit-playsinline
         preload="auto"
         disablepictureinpicture
         disableremoteplayback
@@ -714,7 +716,7 @@
     </section>
   </main>
 
-  <audio id="background-music" src="mbg.mp3" preload="metadata" loop hidden></audio>
+  <audio id="background-music" src="mbg.mp3" preload="auto" loop hidden></audio>
   <button
     class="music-toggle"
     id="music-toggle"
@@ -944,6 +946,7 @@
       }
     }
 
+    videoStage.addEventListener("pointerdown", startInvitation);
     videoStage.addEventListener("click", startInvitation);
 
     videoStage.addEventListener("keydown", (event) => {
