@@ -765,8 +765,6 @@
     let hasStarted = false;
     let hasEnded = false;
     let hasMediaError = false;
-    const coverTransitionDuration = 2000;
-    const videoStartLead = 700;
     let musicEnabled = false;
     let musicFadeElapsed = 0;
     let musicFadeFrame = null;
@@ -915,7 +913,7 @@
     updateCountdown();
     window.setInterval(updateCountdown, 1000);
 
-    async function startInvitation() {
+    function startInvitation() {
       if (hasStarted) return;
       hasStarted = true;
       setMusicEnabled(true);
@@ -926,24 +924,18 @@
       })));
       coversFullyOpen.then(() => {
         document.documentElement.classList.remove("scroll-locked");
+        document.body.classList.add("invitation-open");
       });
       videoStage.classList.add("is-opening");
-
-      await new Promise((resolve) => {
-        window.setTimeout(resolve, coverTransitionDuration - videoStartLead);
-      });
-      document.body.classList.add("invitation-open");
 
       if (hasMediaError) {
         errorMessage.hidden = false;
         return;
       }
 
-      try {
-        await video.play();
-      } catch {
+      video.play().catch(() => {
         errorMessage.hidden = false;
-      }
+      });
     }
 
     videoStage.addEventListener("pointerdown", startInvitation);
