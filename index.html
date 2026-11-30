@@ -739,6 +739,7 @@
     const musicError = document.querySelector("#music-error");
     const musicStatus = document.querySelector("#music-status");
     const musicTargetVolume = backgroundMusic.volume;
+    const musicFadeStartVolume = 0.12;
     const countdownTarget = new Date(2026, 11, 27, 0, 0, 0);
     backgroundMusic.volume = 0;
     const countdownUnits = {
@@ -800,7 +801,7 @@
       musicFadeLastTime = timestamp;
 
       const progress = Math.min(musicFadeElapsed / 2000, 1);
-      backgroundMusic.volume = musicTargetVolume * progress;
+      backgroundMusic.volume = musicFadeStartVolume + (musicTargetVolume - musicFadeStartVolume) * progress;
       if (progress < 1) {
         musicFadeFrame = window.requestAnimationFrame(advanceMusicFade);
       }
@@ -830,6 +831,7 @@
 
       musicError.hidden = true;
       musicStatus.textContent = "Đang phát nhạc.";
+      if (musicFadeElapsed === 0) backgroundMusic.volume = musicFadeStartVolume;
       playMusic();
     }
 
