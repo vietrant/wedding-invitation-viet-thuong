@@ -113,7 +113,21 @@
       touch-action: manipulation;
     }
 
+    @media (max-aspect-ratio: 9 / 16) {
+      .video-stage {
+        height: 100vh;
+        height: 100svh;
+        aspect-ratio: auto;
+      }
+
+      .video-cover {
+        object-fit: cover;
+        object-position: center;
+      }
+    }
+
     .video-stage:focus-visible {
+
       outline: 2px solid #fffaf3;
       outline-offset: -6px;
     }
