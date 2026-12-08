@@ -40,6 +40,14 @@
       font-display: swap;
     }
 
+    @font-face {
+      font-family: "1FTV-Sagire";
+      src: url("fonts/1FTV-Sagire.otf") format("opentype");
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+    }
+
     :root {
       color-scheme: light;
       font-family: Georgia, "Times New Roman", serif;
@@ -52,7 +60,6 @@
     }
 
     html {
-      scroll-snap-type: y proximity;
       scroll-behavior: smooth;
       scrollbar-width: none;
     }
@@ -99,12 +106,14 @@
       height: auto;
       min-height: 0;
       overflow: hidden;
-      scroll-snap-align: start;
       border: 0;
     }
 
     .video-stage {
       display: block;
+      height: 100vh;
+      height: 100svh;
+      aspect-ratio: auto;
       padding: 0;
       border: 0;
       color: #fffaf3;
@@ -113,21 +122,7 @@
       touch-action: manipulation;
     }
 
-    @media (max-aspect-ratio: 9 / 16) {
-      .video-stage {
-        height: 100vh;
-        height: 100svh;
-        aspect-ratio: auto;
-      }
-
-      .video-stage .video-cover {
-        object-fit: cover;
-        object-position: center;
-      }
-    }
-
     .video-stage:focus-visible {
-
       outline: 2px solid #fffaf3;
       outline-offset: -6px;
     }
@@ -144,13 +139,14 @@
     }
 
     .video-cover {
-      --cover-transition-duration: 2s;
+      --cover-transition-duration: 2.5s;
       position: absolute;
       inset: 0;
       z-index: 2;
       width: 100%;
       height: 100%;
-      object-fit: fill;
+      object-fit: cover;
+      object-position: center;
       pointer-events: none;
       user-select: none;
       -webkit-user-drag: none;
@@ -311,6 +307,39 @@
       background: #F6F0ED url("anh 2.png") center / cover no-repeat;
     }
 
+    .background-slide {
+      aspect-ratio: 573 / 874;
+    }
+
+    .background-slide img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .invitation-story {
+      position: absolute;
+      top: 31%;
+      left: 15%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 70%;
+      height: 34%;
+      margin: 0;
+      color: #5A1E1D;
+      font-family: "1FTV-Sagire", "Old Standard TT", Georgia, serif;
+      font-size: clamp(10px, 2.85cqw, 12px);
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    .invitation-story span {
+      white-space: nowrap;
+    }
+
     .story-slide {
       background: #F6F0ED url("our story.png") center / cover no-repeat;
     }
@@ -352,6 +381,10 @@
       font-size: 8cqw;
       font-weight: 400;
       line-height: 1;
+    }
+
+    .event-invitation > span {
+      display: block;
     }
 
     .event-couple {
@@ -475,6 +508,31 @@
       line-height: 1.3;
     }
 
+    .scroll-reveal-line {
+      opacity: 0;
+      translate: 0 20px;
+      transition: opacity 1s ease, translate 1s ease;
+    }
+
+    .scroll-reveal-line.is-visible {
+      opacity: 1;
+      translate: 0 0;
+    }
+
+    .event-name-word {
+      display: inline-block;
+      translate: none;
+      transition: opacity 1s ease;
+    }
+
+    .event-name-word:nth-child(2) {
+      transition-delay: .18s;
+    }
+
+    .event-name-word:nth-child(3) {
+      transition-delay: .36s;
+    }
+
     @keyframes bubble-pulse {
       0%,
       100% {
@@ -509,6 +567,26 @@
       inset: 0;
       width: 100%;
       height: 100%;
+    }
+
+    .countdown-title {
+      position: absolute;
+      top: 39%;
+      right: 0;
+      left: 0;
+      margin: 0;
+      opacity: 0;
+      translate: none;
+      transition: opacity 1s ease;
+      color: #435348;
+      font-family: "VLABRAHAMLINCOLN", Georgia, serif;
+      font-size: clamp(24px, 10cqi, 48px);
+      line-height: 1;
+      text-align: center;
+    }
+
+    .countdown-title.is-visible {
+      opacity: 1;
     }
 
     .countdown-values {
@@ -625,12 +703,12 @@
       place-items: center;
       padding: 0;
       border: 0;
-      border-radius: 50%;
+      border-radius: 0;
       color: #73764b;
-      background: rgba(255, 250, 239, .92);
+      background: transparent;
       cursor: pointer;
       font: 8cqw/1 Georgia, serif;
-      box-shadow: 0 2px 10px rgba(58, 48, 34, .12);
+      box-shadow: none;
       transform: translateY(-50%);
     }
 
@@ -695,12 +773,6 @@
 
     }
 
-    @media (min-width: 481px) {
-      .invitation-page {
-        width: min(100%, calc(100svh * 9 / 16));
-      }
-    }
-
     @media (prefers-reduced-motion: reduce) {
       html {
         scroll-behavior: auto;
@@ -708,6 +780,13 @@
 
       .event-date span {
         animation: none;
+      }
+
+      .scroll-reveal-line,
+      .scroll-reveal-line.is-visible {
+        opacity: 1;
+        translate: none;
+        transition: none;
       }
     }
   </style>
@@ -730,21 +809,36 @@
         disablepictureinpicture
         disableremoteplayback
         aria-label="Video thiệp cưới">
-        <source src="wedding-invitation.mp4" type="video/mp4">
+        <source src="wedding-invitation ver 3.mp4" type="video/mp4">
         Trình duyệt của bạn không hỗ trợ phát video.
       </video>
       <img class="video-cover video-cover--left" src="d2.png" alt="" draggable="false" loading="eager" fetchpriority="high" decoding="async">
-      <img class="video-cover video-cover--top" src="d1.png" alt="" draggable="false" loading="eager" fetchpriority="high" decoding="async">
+      <img class="video-cover video-cover--top" src="d1.png" alt="" draggable="false" loading="eager" decoding="async">
       <p class="error" id="video-error" role="status" hidden>
-        Không thể phát video. Vui lòng kiểm tra tệp wedding-invitation.mp4.
+        Không thể phát video. Vui lòng kiểm tra tệp wedding-invitation ver 3.mp4.
       </p>
     </section>
 
-    <section class="slide invitation-slide" aria-label="Thiệp cưới Việt và Thương"></section>
-
+    <section class="slide invitation-slide" aria-label="Thiệp cưới Việt và Thương">
+      <p class="invitation-story">
+        <span>Một số cuộc gặp gỡ</span>
+        <span>có vẻ như chỉ là sự trùng hợp ngẫu nhiên,</span>
+        <span>nhưng chúng lại trở thành một trong</span>
+        <span>những phần ý nghĩa nhất</span>
+        <span>trong hành trình của chúng ta.</span>
+        <span>Cùng nhau, chúng ta đã chia sẻ</span>
+        <span>những ngày tháng bình dị,</span>
+        <span>những khoảnh khắc vui vẻ,</span>
+        <span>dần dần viết nên câu chuyện của riêng mình</span>
+      </p>
+    </section>
+    <section class="slide background-slide" aria-label="Ảnh nền">
+      <img src="nen.jpeg" alt="">
+    </section>
     <section class="slide countdown-slide" aria-label="Đồng hồ đếm ngược đến ngày cưới">
       <div class="countdown-art">
         <img class="countdown-background" src="countdown.png" alt="">
+        <p class="countdown-title">Countdown</p>
         <div class="countdown-values" aria-live="off">
           <div class="countdown-unit">
             <span class="countdown-number" id="countdown-days">00</span>
@@ -768,11 +862,15 @@
 
     <section class="slide event-slide" aria-label="Thời gian và địa điểm tiệc cưới">
       <div class="event-content">
-        <p class="event-invitation">Kính mời tham dự<br>tiệc thân mật cùng chúng tôi</p>
+        <p class="event-invitation"><span>Kính mời tham dự</span><span>tiệc thân mật cùng chúng tôi</span></p>
         <h2 class="event-couple">
-          <span>Trần Đức Việt</span>
+          <span class="event-name">
+            <span class="event-name-word">Trần</span> <span class="event-name-word">Đức</span> <span class="event-name-word">Việt</span>
+          </span>
           <span class="event-couple-ampersand">&amp;</span>
-          <span>Nguyễn Thị Thương</span>
+          <span class="event-name">
+            <span class="event-name-word">Nguyễn</span> <span class="event-name-word">Thị</span> <span class="event-name-word">Thương</span>
+          </span>
         </h2>
         <div class="event-date-grid">
           <time class="event-time" datetime="2026-12-27T17:30">17 giờ 30</time>
@@ -806,12 +904,17 @@
         </header>
         <div class="gallery-main">
           <div class="gallery-track" id="gallery-track">
-            <figure class="gallery-slide-item"><img src="anh cuoi/IMG_0366.JPG" alt="Ảnh cưới Việt và Thương 1" draggable="false"></figure>
-            <figure class="gallery-slide-item"><img src="anh cuoi/IMG_0373.JPG" alt="Ảnh cưới Việt và Thương 2" draggable="false"></figure>
-            <figure class="gallery-slide-item"><img src="anh cuoi/IMG_0376.JPG" alt="Ảnh cưới Việt và Thương 3" draggable="false"></figure>
-            <figure class="gallery-slide-item"><img src="anh cuoi/IMG_0393.JPG" alt="Ảnh cưới Việt và Thương 4" draggable="false"></figure>
-            <figure class="gallery-slide-item"><img src="anh cuoi/IMG_0476.JPG" alt="Ảnh cưới Việt và Thương 5" draggable="false"></figure>
-            <figure class="gallery-slide-item"><img src="anh cuoi/IMG_0507.JPG" alt="Ảnh cưới Việt và Thương 6" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00006.JPG" alt="Ảnh cưới Việt và Thương 1" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00136.JPG" alt="Ảnh cưới Việt và Thương 2" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00202.JPG" alt="Ảnh cưới Việt và Thương 3" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00230.JPG" alt="Ảnh cưới Việt và Thương 4" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00341.JPG" alt="Ảnh cưới Việt và Thương 5" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00439.JPG" alt="Ảnh cưới Việt và Thương 6" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00483.JPG" alt="Ảnh cưới Việt và Thương 7" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00501.JPG" alt="Ảnh cưới Việt và Thương 8" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="anh cuoi/DSC09491.JPG" alt="Ảnh cưới Việt và Thương 9" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="anh cuoi/DSC09531.JPG" alt="Ảnh cưới Việt và Thương 10" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="anh cuoi/DSC09636.JPG" alt="Ảnh cưới Việt và Thương 11" draggable="false"></figure>
           </div>
           <button class="gallery-arrow gallery-arrow-prev" type="button" aria-label="Ảnh trước">&lt;</button>
           <button class="gallery-arrow gallery-arrow-next" type="button" aria-label="Ảnh tiếp theo">&gt;</button>
@@ -823,6 +926,11 @@
           <button class="gallery-dot" type="button" aria-label="Ảnh 4"></button>
           <button class="gallery-dot" type="button" aria-label="Ảnh 5"></button>
           <button class="gallery-dot" type="button" aria-label="Ảnh 6"></button>
+          <button class="gallery-dot" type="button" aria-label="Ảnh 7"></button>
+          <button class="gallery-dot" type="button" aria-label="Ảnh 8"></button>
+          <button class="gallery-dot" type="button" aria-label="Ảnh 9"></button>
+          <button class="gallery-dot" type="button" aria-label="Ảnh 10"></button>
+          <button class="gallery-dot" type="button" aria-label="Ảnh 11"></button>
         </div>
         <div class="gallery-footer">
           <img class="gallery-footer-flower" src="Hoa.png" alt="" draggable="false">
@@ -888,6 +996,28 @@
     let musicFadeFrame = null;
     let musicFadeLastTime = null;
     let coverLoadError = null;
+
+    const eventContent = document.querySelector(".event-content");
+    const countdownTitle = document.querySelector(".countdown-title");
+    const eventRevealLines = Array.from(eventContent.querySelectorAll(
+      ".event-invitation > span, .event-name-word, .event-couple-ampersand, .event-time, .event-date span, .event-weekday span, .lunar-date, .venue-label, .venue-home, .venue-address-detail > span, .direction-button"
+    ));
+    if ("IntersectionObserver" in window) {
+      eventRevealLines.forEach((line) => line.classList.add("scroll-reveal-line"));
+      countdownTitle.classList.add("scroll-reveal-line");
+
+      const eventRevealObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        });
+      }, { threshold: 0.05 });
+
+      eventRevealLines.forEach((line) => eventRevealObserver.observe(line));
+      eventRevealObserver.observe(countdownTitle);
+    }
 
     const coversReady = Promise.all(videoCovers.map(async (cover) => {
       await cover.decode();
