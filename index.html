@@ -48,6 +48,22 @@
       font-display: swap;
     }
 
+    @font-face {
+      font-family: "BHN BP Ecatherina";
+      src: url("fonts/BHN BP Ecatherina Medium.otf") format("opentype");
+      font-style: normal;
+      font-weight: 500;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Fz Quagera";
+      src: url("fonts/FzQuagera.ttf") format("truetype");
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+    }
+
     :root {
       color-scheme: light;
       font-family: Georgia, "Times New Roman", serif;
@@ -308,14 +324,24 @@
     }
 
     .background-slide {
-      aspect-ratio: 573 / 874;
+      position: relative;
+      height: 100vh;
+      height: 100svh;
+      aspect-ratio: auto;
     }
 
-    .background-slide img {
+    .background-slide .foreground-video {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      z-index: 1;
       display: block;
-      width: 100%;
+      width: auto;
       height: 100%;
-      object-fit: cover;
+      max-width: none;
+      object-fit: contain;
+      transform: translateX(-50%);
+      background: #F6F0ED;
     }
 
     .invitation-story {
@@ -569,20 +595,30 @@
       height: 100%;
     }
 
-    .countdown-title {
+    .countdown-content {
       position: absolute;
-      top: 39%;
+      top: 30%;
       right: 0;
+      bottom: 20%;
       left: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-evenly;
+    }
+
+    .countdown-title {
+      position: relative;
       margin: 0;
       opacity: 0;
       translate: none;
       transition: opacity 1s ease;
       color: #435348;
-      font-family: "VLABRAHAMLINCOLN", Georgia, serif;
-      font-size: clamp(24px, 10cqi, 48px);
-      line-height: 1;
+      font-family: "BHN BP Ecatherina", "Great Vibes", cursive;
+      font-size: clamp(26px, 8.5cqi, 42px);
+      line-height: 1.1;
       text-align: center;
+      white-space: nowrap;
     }
 
     .countdown-title.is-visible {
@@ -590,33 +626,58 @@
     }
 
     .countdown-values {
-      position: absolute;
-      top: 54.5%;
-      right: 2.5%;
-      left: 2.5%;
+      position: relative;
       display: grid;
+      width: 90%;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      transform: translateY(-50%);
       text-align: center;
-    }
-
-    .countdown-unit {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-width: 0;
-      gap: 3px;
       font-variant-numeric: tabular-nums;
     }
 
+    .countdown-unit {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 0;
+      gap: 12px;
+    }
+
     .countdown-number {
-      font-size: clamp(18px, 5.2cqi, 27px);
+      color: #435348;
+      font-family: "Fz Quagera", "Old Standard TT", Georgia, serif;
+      font-size: clamp(30px, 9.5cqi, 48px);
+      letter-spacing: .12em;
       line-height: 1;
     }
 
+    .countdown-unit:not(:last-child)::after {
+      position: absolute;
+      top: 0;
+      left: 100%;
+      width: 1em;
+      margin-left: -.5em;
+      color: #435348;
+      font-family: "Fz Quagera", "Old Standard TT", Georgia, serif;
+      font-size: clamp(30px, 9.5cqi, 48px);
+      line-height: 1;
+      content: ":";
+      text-align: center;
+    }
+
     .countdown-label {
-      font: clamp(7px, 2cqi, 10px)/1.2 Arial, sans-serif;
+      color: #435348;
+      font: clamp(7px, 2.2cqi, 11px)/1.2 Arial, sans-serif;
+      letter-spacing: .04em;
+      text-align: center;
+    }
+
+    .countdown-photo {
+      position: relative;
+      top: 24px;
+      display: block;
+      width: 78%;
+      height: auto;
     }
 
     .gallery-slide {
@@ -631,29 +692,11 @@
 
     .gallery-carousel {
       display: grid;
-      grid-template-rows: 9% minmax(0, 1fr) 5% 8%;
+      grid-template-rows: minmax(0, 1fr) 5% 8%;
       width: 100%;
       max-width: none;
       height: 100%;
       overflow: hidden;
-    }
-
-    .gallery-header {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 0;
-      overflow: hidden;
-    }
-
-    .gallery-header-flower {
-      display: block;
-      width: 30%;
-      height: auto;
-      object-fit: contain;
-      user-select: none;
-      -webkit-user-drag: none;
     }
 
     .gallery-main {
@@ -809,7 +852,7 @@
         disablepictureinpicture
         disableremoteplayback
         aria-label="Video thiệp cưới">
-        <source src="wedding-invitation ver 3.mp4?v=20261209-2" type="video/mp4">
+        <source src="wedding-invitation ver 3.mp4?v=20261214" type="video/mp4">
         Trình duyệt của bạn không hỗ trợ phát video.
       </video>
       <img class="video-cover video-cover--left" src="d2.png" alt="" draggable="false" loading="eager" fetchpriority="high" decoding="async">
@@ -818,7 +861,12 @@
         Không thể phát video. Vui lòng kiểm tra tệp wedding-invitation ver 3.mp4.
       </p>
     </section>
-
+    <section class="slide background-slide" aria-label="Video thiệp cưới">
+      <video class="foreground-video" autoplay loop muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-label="Video withlove">
+        <source src="withlove.mp4" type="video/mp4">
+        Trình duyệt của bạn không hỗ trợ phát video.
+      </video>
+    </section>
     <section class="slide invitation-slide" aria-label="Thiệp cưới Việt và Thương">
       <p class="invitation-story">
         <span>Một số cuộc gặp gỡ</span>
@@ -832,30 +880,68 @@
         <span>dần dần viết nên câu chuyện của riêng mình</span>
       </p>
     </section>
-    <section class="slide background-slide" aria-label="Ảnh nền">
-      <img src="nen.jpeg" alt="">
-    </section>
     <section class="slide countdown-slide" aria-label="Đồng hồ đếm ngược đến ngày cưới">
       <div class="countdown-art">
         <img class="countdown-background" src="countdown.png" alt="">
-        <p class="countdown-title">Countdown</p>
-        <div class="countdown-values" aria-live="off">
-          <div class="countdown-unit">
-            <span class="countdown-number" id="countdown-days">00</span>
-            <span class="countdown-label">Ngày</span>
+        <div class="countdown-content">
+          <img class="countdown-photo" src="anh ngang.png" alt="Ảnh cưới Việt và Thương">
+          <p class="countdown-title">The countdown is on!</p>
+          <div class="countdown-values" aria-live="off">
+            <div class="countdown-unit">
+              <span class="countdown-number" id="countdown-days">00</span>
+              <span class="countdown-label">DAYS</span>
+            </div>
+            <div class="countdown-unit">
+              <span class="countdown-number" id="countdown-hours">00</span>
+              <span class="countdown-label">HOURS</span>
+            </div>
+            <div class="countdown-unit">
+              <span class="countdown-number" id="countdown-minutes">00</span>
+              <span class="countdown-label">MINUTES</span>
+            </div>
+            <div class="countdown-unit">
+              <span class="countdown-number" id="countdown-seconds">00</span>
+              <span class="countdown-label">SECONDS</span>
+            </div>
           </div>
-          <div class="countdown-unit">
-            <span class="countdown-number" id="countdown-hours">00</span>
-            <span class="countdown-label">Giờ</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide gallery-slide" aria-label="Album ảnh cưới Việt và Thương">
+      <div class="gallery-carousel" id="gallery-carousel" aria-label="Ảnh cưới Việt và Thương">
+        <div class="gallery-main">
+          <div class="gallery-track" id="gallery-track">
+            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00006.JPG" alt="Ảnh cưới Việt và Thương 1" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00136.JPG" alt="Ảnh cưới Việt và Thương 2" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00202.JPG" alt="Ảnh cưới Việt và Thương 3" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00230.JPG" alt="Ảnh cưới Việt và Thương 4" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00341.JPG" alt="Ảnh cưới Việt và Thương 5" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00439.JPG" alt="Ảnh cưới Việt và Thương 6" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00483.JPG" alt="Ảnh cưới Việt và Thương 7" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00501.JPG" alt="Ảnh cưới Việt và Thương 8" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="anh cuoi/DSC09491.JPG" alt="Ảnh cưới Việt và Thương 9" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="anh cuoi/DSC09531.JPG" alt="Ảnh cưới Việt và Thương 10" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="anh cuoi/DSC09636.JPG" alt="Ảnh cưới Việt và Thương 11" draggable="false"></figure>
           </div>
-          <div class="countdown-unit">
-            <span class="countdown-number" id="countdown-minutes">00</span>
-            <span class="countdown-label">Phút</span>
-          </div>
-          <div class="countdown-unit">
-            <span class="countdown-number" id="countdown-seconds">00</span>
-            <span class="countdown-label">Giây</span>
-          </div>
+          <button class="gallery-arrow gallery-arrow-prev" type="button" aria-label="Ảnh trước">&lt;</button>
+          <button class="gallery-arrow gallery-arrow-next" type="button" aria-label="Ảnh tiếp theo">&gt;</button>
+        </div>
+        <div class="gallery-dots" aria-label="Chọn ảnh">
+          <button class="gallery-dot is-active" type="button" aria-label="Ảnh 1" aria-current="true"></button>
+          <button class="gallery-dot" type="button" aria-label="Ảnh 2"></button>
+          <button class="gallery-dot" type="button" aria-label="Ảnh 3"></button>
+          <button class="gallery-dot" type="button" aria-label="Ảnh 4"></button>
+          <button class="gallery-dot" type="button" aria-label="Ảnh 5"></button>
+          <button class="gallery-dot" type="button" aria-label="Ảnh 6"></button>
+          <button class="gallery-dot" type="button" aria-label="Ảnh 7"></button>
+          <button class="gallery-dot" type="button" aria-label="Ảnh 8"></button>
+          <button class="gallery-dot" type="button" aria-label="Ảnh 9"></button>
+          <button class="gallery-dot" type="button" aria-label="Ảnh 10"></button>
+          <button class="gallery-dot" type="button" aria-label="Ảnh 11"></button>
+        </div>
+        <div class="gallery-footer">
+          <img class="gallery-footer-flower" src="Hoa.png" alt="" draggable="false">
         </div>
       </div>
     </section>
@@ -894,47 +980,6 @@
           </span>
         </div>
         <a class="direction-button" href="https://maps.app.goo.gl/FCKSqVbKt5KH5CsFA" target="_blank" rel="noopener noreferrer">Chỉ đường</a>
-      </div>
-    </section>
-
-    <section class="slide gallery-slide" aria-label="Album ảnh cưới Việt và Thương">
-      <div class="gallery-carousel" id="gallery-carousel" aria-label="Ảnh cưới Việt và Thương">
-        <header class="gallery-header">
-          <img class="gallery-header-flower" src="Hoa.png" alt="" draggable="false">
-        </header>
-        <div class="gallery-main">
-          <div class="gallery-track" id="gallery-track">
-            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00006.JPG" alt="Ảnh cưới Việt và Thương 1" draggable="false"></figure>
-            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00136.JPG" alt="Ảnh cưới Việt và Thương 2" draggable="false"></figure>
-            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00202.JPG" alt="Ảnh cưới Việt và Thương 3" draggable="false"></figure>
-            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00230.JPG" alt="Ảnh cưới Việt và Thương 4" draggable="false"></figure>
-            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00341.JPG" alt="Ảnh cưới Việt và Thương 5" draggable="false"></figure>
-            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00439.JPG" alt="Ảnh cưới Việt và Thương 6" draggable="false"></figure>
-            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00483.JPG" alt="Ảnh cưới Việt và Thương 7" draggable="false"></figure>
-            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00501.JPG" alt="Ảnh cưới Việt và Thương 8" draggable="false"></figure>
-            <figure class="gallery-slide-item"><img src="anh cuoi/DSC09491.JPG" alt="Ảnh cưới Việt và Thương 9" draggable="false"></figure>
-            <figure class="gallery-slide-item"><img src="anh cuoi/DSC09531.JPG" alt="Ảnh cưới Việt và Thương 10" draggable="false"></figure>
-            <figure class="gallery-slide-item"><img src="anh cuoi/DSC09636.JPG" alt="Ảnh cưới Việt và Thương 11" draggable="false"></figure>
-          </div>
-          <button class="gallery-arrow gallery-arrow-prev" type="button" aria-label="Ảnh trước">&lt;</button>
-          <button class="gallery-arrow gallery-arrow-next" type="button" aria-label="Ảnh tiếp theo">&gt;</button>
-        </div>
-        <div class="gallery-dots" aria-label="Chọn ảnh">
-          <button class="gallery-dot is-active" type="button" aria-label="Ảnh 1" aria-current="true"></button>
-          <button class="gallery-dot" type="button" aria-label="Ảnh 2"></button>
-          <button class="gallery-dot" type="button" aria-label="Ảnh 3"></button>
-          <button class="gallery-dot" type="button" aria-label="Ảnh 4"></button>
-          <button class="gallery-dot" type="button" aria-label="Ảnh 5"></button>
-          <button class="gallery-dot" type="button" aria-label="Ảnh 6"></button>
-          <button class="gallery-dot" type="button" aria-label="Ảnh 7"></button>
-          <button class="gallery-dot" type="button" aria-label="Ảnh 8"></button>
-          <button class="gallery-dot" type="button" aria-label="Ảnh 9"></button>
-          <button class="gallery-dot" type="button" aria-label="Ảnh 10"></button>
-          <button class="gallery-dot" type="button" aria-label="Ảnh 11"></button>
-        </div>
-        <div class="gallery-footer">
-          <img class="gallery-footer-flower" src="Hoa.png" alt="" draggable="false">
-        </div>
       </div>
     </section>
 
