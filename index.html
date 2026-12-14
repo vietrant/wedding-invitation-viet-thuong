@@ -858,6 +858,123 @@
       -webkit-user-drag: none;
     }
 
+    .rsvp-slide {
+      aspect-ratio: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12cqw 8cqw 24cqw;
+      color: #514638;
+      background: #F6F0ED;
+      font-family: "Old Standard TT", Georgia, serif;
+      text-align: center;
+    }
+
+    .rsvp-slide[hidden],
+    .rsvp-form [hidden] {
+      display: none;
+    }
+
+    .rsvp-title {
+      margin: 0 0 2cqw;
+      color: #887354;
+      font: 400 13cqw/1.2 "Corinthia", cursive;
+    }
+
+    .rsvp-note {
+      margin: 0 0 6cqw;
+      font-size: 4cqw;
+      line-height: 1.5;
+    }
+
+    .rsvp-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+      text-align: left;
+      font-size: 16px;
+    }
+
+    .rsvp-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .rsvp-field input,
+    .rsvp-field select,
+    .rsvp-field textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid rgba(126, 104, 76, .45);
+      border-radius: 12px;
+      color: inherit;
+      background: #fffdfb;
+      font: inherit;
+    }
+
+    .rsvp-field textarea {
+      resize: vertical;
+    }
+
+    .rsvp-choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    .rsvp-choices legend {
+      margin-bottom: 6px;
+      padding: 0;
+    }
+
+    .rsvp-choices label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 8px 12px;
+      border: 1px solid rgba(126, 104, 76, .45);
+      border-radius: 12px;
+      background: #fffdfb;
+      cursor: pointer;
+    }
+
+    .rsvp-choices input {
+      accent-color: #887354;
+    }
+
+    .rsvp-trap {
+      position: absolute;
+      left: -9999px;
+    }
+
+    .rsvp-submit {
+      min-height: 48px;
+      border: 0;
+      border-radius: 999px;
+      color: #fffaf3;
+      background: #887354;
+      font: 700 16px/1 Georgia, "Times New Roman", serif;
+      cursor: pointer;
+    }
+
+    .rsvp-submit:disabled {
+      cursor: wait;
+      opacity: .6;
+    }
+
+    .rsvp-status {
+      min-height: 1.5em;
+      margin: 0;
+      text-align: center;
+      line-height: 1.5;
+    }
+
     @media (max-width: 480px) {
       .invitation-page {
         width: 100%;
@@ -1033,6 +1150,37 @@
         </div>
         <a class="direction-button" href="https://maps.app.goo.gl/FCKSqVbKt5KH5CsFA" target="_blank" rel="noopener noreferrer">Chỉ đường</a>
       </div>
+    </section>
+
+    <section class="slide rsvp-slide" aria-label="Xác nhận tham dự" hidden>
+      <h2 class="rsvp-title">Xác nhận tham dự</h2>
+      <p class="rsvp-note">Bạn vui lòng báo trước giúp chúng mình để đón tiếp chu đáo nhé.</p>
+      <form class="rsvp-form" id="rsvp-form">
+        <label class="rsvp-field">Họ và tên
+          <input name="name" type="text" maxlength="80" autocomplete="name" required>
+        </label>
+        <fieldset class="rsvp-choices">
+          <legend>Bạn có tham dự không?</legend>
+          <label><input type="radio" name="attend" value="yes" required>Mình sẽ đến</label>
+          <label><input type="radio" name="attend" value="no">Rất tiếc, mình bận</label>
+        </fieldset>
+        <label class="rsvp-field" id="rsvp-guests">Số người đi cùng
+          <select name="guests">
+            <option value="0">Chỉ mình tôi</option>
+            <option value="1">1 người</option>
+            <option value="2">2 người</option>
+            <option value="3">3 người</option>
+            <option value="4">4 người</option>
+            <option value="5">5 người</option>
+          </select>
+        </label>
+        <label class="rsvp-field">Lời chúc (không bắt buộc)
+          <textarea name="wish" rows="3" maxlength="500"></textarea>
+        </label>
+        <input class="rsvp-trap" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="rsvp-submit" type="submit">Gửi xác nhận</button>
+        <p class="rsvp-status" role="status"></p>
+      </form>
     </section>
 
     <section class="slide story-slide" aria-label="Our Story"></section>
@@ -1339,6 +1487,43 @@
       event.preventDefault();
     });
 
+    // Dán URL /exec của Google Apps Script vào đây. Để trống thì màn xác nhận được ẩn.
+    const RSVP_ENDPOINT = "https://script.google.com/macros/s/AKfycbzWDvyV9SVP61YPqKeEMRItFRJoGG9NPnIi4XPD46dB4SlI39rbwPQEtnQWzXZcuu-V/exec";
+
+    const rsvpForm = document.querySelector("#rsvp-form");
+    const rsvpGuests = document.querySelector("#rsvp-guests");
+    const rsvpButton = rsvpForm.querySelector(".rsvp-submit");
+    const rsvpStatus = rsvpForm.querySelector(".rsvp-status");
+    if (RSVP_ENDPOINT) rsvpForm.closest(".rsvp-slide").hidden = false;
+
+    rsvpForm.addEventListener("change", (event) => {
+      if (event.target.name === "attend") rsvpGuests.hidden = event.target.value === "no";
+    });
+
+    rsvpForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const data = new URLSearchParams(new FormData(rsvpForm));
+      if (data.get("website")) return;
+
+      rsvpButton.disabled = true;
+      rsvpStatus.textContent = "Đang gửi...";
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 20000);
+      try {
+        const response = await fetch(RSVP_ENDPOINT, { method: "POST", body: data, signal: controller.signal });
+        const result = await response.json();
+        if (!result.ok) throw new Error("RSVP rejected");
+        rsvpStatus.textContent = data.get("attend") === "yes"
+          ? "Cảm ơn bạn! Hẹn gặp bạn ngày 27/12."
+          : "Cảm ơn bạn đã báo cho chúng mình.";
+        rsvpButton.textContent = "Đã gửi";
+      } catch (error) {
+        rsvpStatus.textContent = "Chưa gửi được. Bạn thử lại giúp chúng mình nhé.";
+        rsvpButton.disabled = false;
+      } finally {
+        window.clearTimeout(timeout);
+      }
+    });
   </script>
 </body>
 </html>
