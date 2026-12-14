@@ -4,9 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#F6F0ED">
-  <link rel="preload" as="image" href="d1.png" fetchpriority="high">
-  <link rel="preload" as="image" href="d2.png" fetchpriority="high">
+  <link rel="preload" as="image" href="d1.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="d2.webp" fetchpriority="high">
   <title>Thiệp cưới | Việt &amp; Thương</title>
+  <meta name="description" content="Trân trọng kính mời bạn đến dự tiệc cưới của Đức Việt &amp; Thị Thương, 17:30 Chủ Nhật 27/12/2026.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:url" content="https://vietrant.github.io/wedding-invitation-viet-thuong/">
+  <meta property="og:title" content="Thiệp cưới | Việt &amp; Thương">
+  <meta property="og:description" content="Trân trọng kính mời bạn đến dự tiệc cưới của Đức Việt &amp; Thị Thương, 17:30 Chủ Nhật 27/12/2026.">
+  <meta property="og:image" content="https://vietrant.github.io/wedding-invitation-viet-thuong/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
   <style>
     @font-face {
       font-family: "Corinthia";
@@ -179,6 +191,38 @@
       z-index: 3;
     }
 
+    .video-stage:not(.covers-ready) {
+      background: #7b161e;
+    }
+
+    .video-stage:not(.covers-ready) .video {
+      visibility: hidden;
+    }
+
+    .tap-hint {
+      position: absolute;
+      z-index: 4;
+      right: 0;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 12%);
+      left: 0;
+      color: #fffaf3;
+      font: 17px/1.4 "Old Standard TT", Georgia, serif;
+      text-align: center;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, .45);
+      pointer-events: none;
+      animation: hint-pulse 2s ease-in-out infinite;
+    }
+
+    .video-stage.is-opening .tap-hint {
+      display: none;
+    }
+
+    @keyframes hint-pulse {
+      50% {
+        opacity: .5;
+      }
+    }
+
     .video-stage.is-opening .video-cover--left {
       transform: translateX(-100%);
     }
@@ -320,7 +364,7 @@
     }
 
     .invitation-slide {
-      background: #F6F0ED url("anh 2.png") center / cover no-repeat;
+      background: #F6F0ED url("anh 2.webp") center / cover no-repeat;
     }
 
     .background-slide {
@@ -367,11 +411,11 @@
     }
 
     .story-slide {
-      background: #F6F0ED url("our story.png") center / cover no-repeat;
+      background: #F6F0ED url("our story.webp") center / cover no-repeat;
     }
 
     .end-slide {
-      background: #F6F0ED url("end.png") center / cover no-repeat;
+      background: #F6F0ED url("end.webp") center / cover no-repeat;
     }
 
     h1,
@@ -767,23 +811,29 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 4cqw;
       padding: 0 2cqw;
     }
 
     .gallery-dot {
-      width: 2.5cqw;
-      height: 2.5cqw;
-      min-width: 8px;
-      min-height: 8px;
+      display: grid;
+      place-items: center;
+      width: max(24px, 6.5cqw);
+      height: max(32px, 8cqw);
       padding: 0;
       border: 0;
-      border-radius: 50%;
-      background: #dfcfae;
+      background: transparent;
       cursor: pointer;
     }
 
-    .gallery-dot.is-active {
+    .gallery-dot::before {
+      width: max(8px, 2.5cqw);
+      height: max(8px, 2.5cqw);
+      border-radius: 50%;
+      background: #dfcfae;
+      content: "";
+    }
+
+    .gallery-dot.is-active::before {
       background: #858652;
     }
 
@@ -821,7 +871,8 @@
         scroll-behavior: auto;
       }
 
-      .event-date span {
+      .event-date span,
+      .tap-hint {
         animation: none;
       }
 
@@ -855,8 +906,9 @@
         <source src="wedding-invitation ver 3.mp4?v=20261214" type="video/mp4">
         Trình duyệt của bạn không hỗ trợ phát video.
       </video>
-      <img class="video-cover video-cover--left" src="d2.png" alt="" draggable="false" loading="eager" fetchpriority="high" decoding="async">
-      <img class="video-cover video-cover--top" src="d1.png" alt="" draggable="false" loading="eager" decoding="async">
+      <img class="video-cover video-cover--left" src="d2.webp" alt="" draggable="false" loading="eager" fetchpriority="high" decoding="async">
+      <img class="video-cover video-cover--top" src="d1.webp" alt="" draggable="false" loading="eager" decoding="async">
+      <span class="tap-hint" aria-hidden="true">Chạm để mở thiệp</span>
       <p class="error" id="video-error" role="status" hidden>
         Không thể phát video. Vui lòng kiểm tra tệp wedding-invitation ver 3.mp4.
       </p>
@@ -882,9 +934,9 @@
     </section>
     <section class="slide countdown-slide" aria-label="Đồng hồ đếm ngược đến ngày cưới">
       <div class="countdown-art">
-        <img class="countdown-background" src="countdown.png" alt="">
+        <img class="countdown-background" loading="lazy" decoding="async" src="countdown.webp" alt="">
         <div class="countdown-content">
-          <img class="countdown-photo" src="anh ngang.png" alt="Ảnh cưới Việt và Thương">
+          <img class="countdown-photo" loading="lazy" decoding="async" src="anh ngang.webp" alt="Ảnh cưới Việt và Thương">
           <p class="countdown-title">The countdown is on!</p>
           <div class="countdown-values" aria-live="off">
             <div class="countdown-unit">
@@ -912,17 +964,17 @@
       <div class="gallery-carousel" id="gallery-carousel" aria-label="Ảnh cưới Việt và Thương">
         <div class="gallery-main">
           <div class="gallery-track" id="gallery-track">
-            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00006.JPG" alt="Ảnh cưới Việt và Thương 1" draggable="false"></figure>
-            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00136.JPG" alt="Ảnh cưới Việt và Thương 2" draggable="false"></figure>
-            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00202.JPG" alt="Ảnh cưới Việt và Thương 3" draggable="false"></figure>
-            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00230.JPG" alt="Ảnh cưới Việt và Thương 4" draggable="false"></figure>
-            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00341.JPG" alt="Ảnh cưới Việt và Thương 5" draggable="false"></figure>
-            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00439.JPG" alt="Ảnh cưới Việt và Thương 6" draggable="false"></figure>
-            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00483.JPG" alt="Ảnh cưới Việt và Thương 7" draggable="false"></figure>
-            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00501.JPG" alt="Ảnh cưới Việt và Thương 8" draggable="false"></figure>
-            <figure class="gallery-slide-item"><img src="anh cuoi/DSC09491.JPG" alt="Ảnh cưới Việt và Thương 9" draggable="false"></figure>
-            <figure class="gallery-slide-item"><img src="anh cuoi/DSC09531.JPG" alt="Ảnh cưới Việt và Thương 10" draggable="false"></figure>
-            <figure class="gallery-slide-item"><img src="anh cuoi/DSC09636.JPG" alt="Ảnh cưới Việt và Thương 11" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00006.JPG" alt="Ảnh cưới Việt và Thương 1" loading="lazy" decoding="async" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00136.JPG" alt="Ảnh cưới Việt và Thương 2" loading="lazy" decoding="async" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00202.JPG" alt="Ảnh cưới Việt và Thương 3" loading="lazy" decoding="async" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00230.JPG" alt="Ảnh cưới Việt và Thương 4" loading="lazy" decoding="async" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00341.JPG" alt="Ảnh cưới Việt và Thương 5" loading="lazy" decoding="async" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00439.JPG" alt="Ảnh cưới Việt và Thương 6" loading="lazy" decoding="async" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00483.JPG" alt="Ảnh cưới Việt và Thương 7" loading="lazy" decoding="async" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00501.JPG" alt="Ảnh cưới Việt và Thương 8" loading="lazy" decoding="async" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="anh cuoi/DSC09491.JPG" alt="Ảnh cưới Việt và Thương 9" loading="lazy" decoding="async" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="anh cuoi/DSC09531.JPG" alt="Ảnh cưới Việt và Thương 10" loading="lazy" decoding="async" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="anh cuoi/DSC09636.JPG" alt="Ảnh cưới Việt và Thương 11" loading="lazy" decoding="async" draggable="false"></figure>
           </div>
           <button class="gallery-arrow gallery-arrow-prev" type="button" aria-label="Ảnh trước">&lt;</button>
           <button class="gallery-arrow gallery-arrow-next" type="button" aria-label="Ảnh tiếp theo">&gt;</button>
@@ -941,7 +993,7 @@
           <button class="gallery-dot" type="button" aria-label="Ảnh 11"></button>
         </div>
         <div class="gallery-footer">
-          <img class="gallery-footer-flower" src="Hoa.png" alt="" draggable="false">
+          <img class="gallery-footer-flower" loading="lazy" decoding="async" src="Hoa.webp" alt="" draggable="false">
         </div>
       </div>
     </section>
@@ -1013,7 +1065,7 @@
     const musicStatus = document.querySelector("#music-status");
     const musicTargetVolume = backgroundMusic.volume;
     const musicFadeStartVolume = 0.12;
-    const countdownTarget = new Date(2026, 11, 27, 0, 0, 0);
+    const countdownTarget = new Date("2026-12-27T17:30:00+07:00");
     backgroundMusic.volume = 0;
     const countdownUnits = {
       days: document.querySelector("#countdown-days"),
@@ -1163,8 +1215,13 @@
     let galleryIndex = 0;
     let galleryTouchStartX = null;
 
+    const galleryImages = Array.from(galleryTrack.querySelectorAll("img"));
+
     function showGallerySlide(index) {
       galleryIndex = (index + gallerySlideCount) % gallerySlideCount;
+      [-1, 0, 1].forEach((offset) => {
+        galleryImages[(galleryIndex + offset + gallerySlideCount) % gallerySlideCount].loading = "eager";
+      });
       galleryTrack.style.transform = `translateX(${-galleryIndex * 100}%)`;
       galleryDots.forEach((dot, dotIndex) => {
         const isActive = dotIndex === galleryIndex;
