@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi" class="scroll-locked">
+<html lang="vi">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -180,13 +180,8 @@
       pointer-events: none;
       user-select: none;
       -webkit-user-drag: none;
-      opacity: 0;
       transition: transform var(--cover-transition-duration) cubic-bezier(.68, 0, .32, 1);
       will-change: transform;
-    }
-
-    .video-stage.covers-ready .video-cover {
-      opacity: 1;
     }
 
     .video-cover--top {
@@ -215,6 +210,7 @@
       animation: hint-pulse 2s ease-in-out infinite;
     }
 
+    html:not(.scroll-locked) .tap-hint,
     .video-stage.is-opening .tap-hint {
       display: none;
     }
@@ -543,7 +539,7 @@
     }
 
     .venue-address-line {
-      white-space: nowrap;
+      overflow-wrap: anywhere;
     }
 
     .venue-number {
@@ -784,6 +780,7 @@
       display: block;
       width: 100%;
       height: 100%;
+      min-height: 0;
       object-fit: cover;
       object-position: center;
       user-select: none;
@@ -1076,6 +1073,10 @@
         animation: none;
       }
 
+      .video-cover {
+        transition: none;
+      }
+
       .scroll-reveal-line,
       .scroll-reveal-line.is-visible {
         opacity: 1;
@@ -1103,18 +1104,18 @@
         disablepictureinpicture
         disableremoteplayback
         aria-label="Video thiệp cưới">
-        <source src="wedding-invitation ver 3.mp4?v=20261214" type="video/mp4">
+        <source src="wedding-invitation%20ver%203.mp4?v=20261214" type="video/mp4">
         Trình duyệt của bạn không hỗ trợ phát video.
       </video>
       <img class="video-cover video-cover--left" src="d2.webp" alt="" draggable="false" loading="eager" fetchpriority="high" decoding="async">
       <img class="video-cover video-cover--top" src="d1.webp" alt="" draggable="false" loading="eager" decoding="async">
       <span class="tap-hint" aria-hidden="true">Chạm để mở thiệp</span>
       <p class="error" id="video-error" role="status" hidden>
-        Không thể phát video. Vui lòng kiểm tra tệp wedding-invitation ver 3.mp4.
+        Video chưa phát được. Bạn có thể chạm vào đây để thử lại hoặc cuộn xuống xem thiệp.
       </p>
     </section>
     <section class="slide background-slide" aria-label="Video thiệp cưới">
-      <video class="foreground-video" autoplay loop muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-label="Video withlove">
+      <video class="foreground-video" autoplay loop muted playsinline webkit-playsinline preload="metadata" disablepictureinpicture disableremoteplayback aria-label="Video withlove">
         <source src="withlove.mp4" type="video/mp4">
         Trình duyệt của bạn không hỗ trợ phát video.
       </video>
@@ -1333,6 +1334,7 @@
     const video = document.querySelector("#invitation-video");
     const videoStage = document.querySelector("#video-stage");
     const videoCovers = Array.from(videoStage.querySelectorAll(".video-cover"));
+    const withLoveVideo = document.querySelector(".foreground-video");
     const errorMessage = document.querySelector("#video-error");
     const musicToggle = document.querySelector("#music-toggle");
     const backgroundMusic = document.querySelector("#background-music");
@@ -1361,18 +1363,18 @@
     }, { passive: true });
 
     let hasStarted = false;
-    let hasEnded = false;
-    let hasMediaError = false;
+    let invitationUnlocked = false;
+    let openingVideoUnavailable = false;
     let musicEnabled = false;
     let musicFadeElapsed = 0;
     let musicFadeFrame = null;
     let musicFadeLastTime = null;
-    let coverLoadError = null;
+
 
     const eventContent = document.querySelector(".event-content");
     const countdownTitle = document.querySelector(".countdown-title");
     const eventRevealLines = Array.from(eventContent.querySelectorAll(
-      ".event-invitation > span, .event-name-word, .event-couple-ampersand, .event-time, .event-date span, .event-weekday span, .lunar-date, .venue-label, .venue-home, .venue-address-detail > span, .direction-button"
+      ".event-invitation > span, .event-name-word, .event-couple-ampersand, .event-time, .event-date span, .event-weekday span, .lunar-date"
     ));
     if ("IntersectionObserver" in window) {
       eventRevealLines.forEach((line) => line.classList.add("scroll-reveal-line"));
@@ -1406,13 +1408,17 @@
       });
     }
 
-    const coversReady = Promise.all(videoCovers.map(async (cover) => {
-      await cover.decode();
-      if (!cover.naturalWidth) throw new Error(`Could not decode ${cover.currentSrc}`);
-    })).then(() => {
-      videoStage.classList.add("covers-ready");
-    }).catch((error) => {
-      coverLoadError = error;
+    videoCovers.forEach((cover) => {
+      const fallback = () => {
+        cover.addEventListener("error", () => { cover.hidden = true; }, { once: true });
+        cover.src = cover.getAttribute("src").replace(/\.webp$/, ".png");
+      };
+
+      cover.addEventListener("error", fallback, { once: true });
+      if (cover.complete && !cover.naturalWidth) {
+        cover.removeEventListener("error", fallback);
+        fallback();
+      }
     });
 
     function handleMusicPlayError(error) {
@@ -1563,76 +1569,87 @@
     updateCountdown();
     window.setInterval(updateCountdown, 1000);
 
-    async function startInvitation() {
-      if (hasStarted) return;
-      hasStarted = true;
-      setMusicEnabled(true);
-      await coversReady;
-
-      if (coverLoadError) {
-        errorMessage.hidden = false;
-        return;
-      }
-
-      const coversFullyOpen = Promise.all(videoCovers.map((cover) => new Promise((resolve) => {
-        cover.addEventListener("transitionend", (event) => {
-          if (event.propertyName === "transform") resolve();
-        }, { once: true });
-      })));
-      coversFullyOpen.then(() => {
-        document.documentElement.classList.remove("scroll-locked");
-        document.body.classList.add("invitation-open");
-      });
-      videoStage.classList.add("is-opening");
-
-      if (hasMediaError) {
-        errorMessage.hidden = false;
-        return;
-      }
-
-      video.play().catch(() => {
-        errorMessage.hidden = false;
-      });
+    function unlockInvitation() {
+      if (invitationUnlocked) return;
+      invitationUnlocked = true;
+      document.documentElement.classList.remove("scroll-locked");
+      document.body.classList.add("invitation-open");
     }
 
-    videoStage.addEventListener("pointerdown", startInvitation);
-    videoStage.addEventListener("click", startInvitation);
+    function playOpeningVideo() {
+      if (openingVideoUnavailable) video.load();
+      openingVideoUnavailable = false;
+      errorMessage.hidden = true;
+      video.play().catch(() => { errorMessage.hidden = false; });
+    }
 
+    function startInvitation() {
+      if (hasStarted) {
+        if (!errorMessage.hidden) playOpeningVideo();
+        return;
+      }
+
+      hasStarted = true;
+      videoStage.classList.add("is-opening");
+      // Gọi play trong cùng thao tác chạm để Safari nhận kích hoạt từ người dùng.
+      playOpeningVideo();
+      setMusicEnabled(true);
+
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        unlockInvitation();
+      } else {
+        const visibleCovers = videoCovers.filter((cover) => !cover.hidden && cover.naturalWidth);
+        let remainingCovers = visibleCovers.length;
+        visibleCovers.forEach((cover) => {
+          cover.addEventListener("transitionend", (event) => {
+            if (event.propertyName !== "transform") return;
+            remainingCovers -= 1;
+            if (remainingCovers === 0) unlockInvitation();
+          }, { once: true });
+        });
+        window.setTimeout(unlockInvitation, remainingCovers ? 2600 : 0);
+      }
+    }
+
+    videoStage.addEventListener("click", startInvitation);
     videoStage.addEventListener("keydown", (event) => {
-      if (event.code === "Enter" || event.code === "Space") {
+      if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         startInvitation();
       }
     });
 
-    video.addEventListener("error", () => {
-      hasMediaError = true;
-      if (hasStarted) {
-        errorMessage.hidden = false;
-      }
-    });
+    function showOpeningVideoError() {
+      openingVideoUnavailable = true;
+      if (hasStarted) errorMessage.hidden = false;
+    }
+
+    video.addEventListener("error", showOpeningVideoError);
+    video.querySelector("source").addEventListener("error", showOpeningVideoError);
+    video.addEventListener("playing", () => { errorMessage.hidden = true; });
 
     video.addEventListener("ended", () => {
-      hasEnded = true;
-
-      // Giữ khung hình cuối trên canvas, tránh mất hình khi trình duyệt nhả video lúc cuộn đi.
+      // Giữ khung hình cuối khi trình duyệt tạm dừng hiển thị video ngoài màn hình.
+      if (!video.videoWidth || !video.videoHeight) return;
       const still = document.createElement("canvas");
       still.className = "video";
       still.setAttribute("aria-hidden", "true");
       still.width = video.videoWidth;
       still.height = video.videoHeight;
-      still.getContext("2d").drawImage(video, 0, 0);
+      const context = still.getContext("2d");
+      if (!context) return;
+      context.drawImage(video, 0, 0);
       video.after(still);
     });
 
-    video.addEventListener("pause", () => {
-      const beforeEnd = !video.ended && video.currentTime < video.duration;
-      if (hasStarted && !hasEnded && !hasMediaError && video.readyState > 0 && beforeEnd) {
-        video.play().catch(() => {
-          errorMessage.hidden = false;
-        });
-      }
-    });
+    if ("IntersectionObserver" in window) {
+      const withLoveObserver = new IntersectionObserver(([entry], observer) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        withLoveVideo.play().catch(() => {});
+      }, { threshold: 0.25 });
+      withLoveObserver.observe(withLoveVideo);
+    }
 
     videoStage.addEventListener("contextmenu", (event) => {
       event.preventDefault();
@@ -1640,6 +1657,8 @@
 
     // Dán URL /exec của Google Apps Script vào đây. Để trống thì màn xác nhận được ẩn.
     const RSVP_ENDPOINT = "https://script.google.com/macros/s/AKfycbzWDvyV9SVP61YPqKeEMRItFRJoGG9NPnIi4XPD46dB4SlI39rbwPQEtnQWzXZcuu-V/exec";
+
+    document.documentElement.classList.add("scroll-locked");
 
     const rsvpForm = document.querySelector("#rsvp-form");
     const rsvpGuests = document.querySelector("#rsvp-guests");
