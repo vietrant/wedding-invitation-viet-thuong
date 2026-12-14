@@ -19,6 +19,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="apple-touch-icon" href="icon.png">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&display=swap">
   <style>
     @font-face {
       font-family: "Corinthia";
@@ -972,6 +974,78 @@
       line-height: 1.5;
     }
 
+    .calendar-slide {
+      aspect-ratio: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      height: 100svh;
+      min-height: 150cqw;
+      padding: 8cqw 6cqw;
+      color: #fbeee0;
+      background: #6f0618 url("red-canvas.webp") top center / 100% auto repeat-y;
+      font-family: "Old Standard TT", Georgia, serif;
+      text-align: center;
+    }
+
+    .calendar-title {
+      margin: 0;
+      font: 700 15cqw/1.2 "Caveat", cursive;
+    }
+
+    .calendar-year {
+      margin: 0 0 8cqw;
+      font: 400 9cqw/1.2 "Caveat", cursive;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      row-gap: 2cqw;
+      width: 100%;
+      font-family: "Caveat", cursive;
+      font-size: 7cqw;
+    }
+
+    .calendar-grid b,
+    .calendar-grid span {
+      display: grid;
+      place-items: center;
+      height: 11cqw;
+    }
+
+    .calendar-grid b {
+      border-bottom: 1px solid rgba(251, 238, 224, .4);
+      font-size: 5.6cqw;
+      font-weight: 400;
+    }
+
+    .calendar-grid .calendar-wedding {
+      position: relative;
+    }
+
+    .calendar-wedding svg {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 13cqw;
+      height: 12cqw;
+      fill: none;
+      stroke: #f6cfd2;
+      stroke-width: 4;
+      stroke-linecap: round;
+      transform: translate(-50%, -50%);
+      animation: heart-beat 1.8s ease-in-out infinite;
+    }
+
+    @keyframes heart-beat {
+      50% {
+        transform: translate(-50%, -50%) scale(1.12);
+      }
+    }
+
     @media (max-width: 480px) {
       .invitation-page {
         width: 100%;
@@ -986,7 +1060,8 @@
       }
 
       .event-date span,
-      .tap-hint {
+      .tap-hint,
+      .calendar-wedding svg {
         animation: none;
       }
 
@@ -1046,6 +1121,50 @@
         <span>dần dần viết nên câu chuyện của riêng mình</span>
       </p>
     </section>
+    <section class="slide calendar-slide" aria-label="Lịch tháng 12 năm 2026, ngày cưới 27">
+      <h2 class="calendar-title">Tháng 12</h2>
+      <p class="calendar-year">2026</p>
+      <div class="calendar-grid">
+          <b>T2</b><b>T3</b><b>T4</b><b>T5</b><b>T6</b><b>T7</b><b>CN</b>
+          <span></span>
+          <span>1</span>
+          <span>2</span>
+          <span>3</span>
+          <span>4</span>
+          <span>5</span>
+          <span>6</span>
+          <span>7</span>
+          <span>8</span>
+          <span>9</span>
+          <span>10</span>
+          <span>11</span>
+          <span>12</span>
+          <span>13</span>
+          <span>14</span>
+          <span>15</span>
+          <span>16</span>
+          <span>17</span>
+          <span>18</span>
+          <span>19</span>
+          <span>20</span>
+          <span>21</span>
+          <span>22</span>
+          <span>23</span>
+          <span>24</span>
+          <span>25</span>
+          <span>26</span>
+          <span class="calendar-wedding" aria-label="27, ngày cưới">
+            <svg viewBox="0 0 100 92" aria-hidden="true"><path d="M50 86C20 66 5 49 5 30 5 15 16 5 29 5c10 0 17 6 21 15C54 11 62 5 72 5c14 0 23 11 23 25 0 20-16 37-45 56-4 2-8 3-11 2"/></svg>27</span>
+          <span>28</span>
+          <span>29</span>
+          <span>30</span>
+          <span>31</span>
+          <span></span>
+          <span></span>
+          <span></span>
+      </div>
+    </section>
+
     <section class="slide countdown-slide" aria-label="Đồng hồ đếm ngược đến ngày cưới">
       <div class="countdown-art">
         <img class="countdown-background" loading="lazy" decoding="async" src="countdown.webp" alt="">
@@ -1259,6 +1378,21 @@
 
       eventRevealLines.forEach((line) => eventRevealObserver.observe(line));
       eventRevealObserver.observe(countdownTitle);
+
+      // Các chữ còn lại: hiện dần khi kéo tới, lần lượt từng dòng.
+      [
+        [".invitation-story span", (i) => i * 0.15],
+        [".calendar-title, .calendar-year", (i) => i * 0.15],
+        [".calendar-grid > *", (i) => 0.3 + Math.floor(i / 7) * 0.12],
+        [".countdown-unit", (i) => i * 0.12],
+        [".rsvp-title, .rsvp-note, .rsvp-form", (i) => i * 0.15]
+      ].forEach(([selector, delay]) => {
+        document.querySelectorAll(selector).forEach((element, index) => {
+          element.classList.add("scroll-reveal-line");
+          element.style.transitionDelay = `${delay(index)}s`;
+          eventRevealObserver.observe(element);
+        });
+      });
     }
 
     const coversReady = Promise.all(videoCovers.map(async (cover) => {
