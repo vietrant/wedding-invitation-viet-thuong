@@ -212,6 +212,31 @@
       visibility: hidden;
     }
 
+    .zalo-browser .video-stage .video {
+      display: none;
+    }
+
+    .zalo-browser .video-stage.is-opening {
+      background: #7b161e url("d1.webp") center / contain no-repeat;
+    }
+
+    .with-love-fallback {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 9 / 16;
+      object-fit: contain;
+      background: #F6F0ED;
+    }
+
+    .with-love-fallback[hidden] {
+      display: none;
+    }
+
+    .zalo-browser .background-slide .foreground-video {
+      display: none;
+    }
+
     .tap-hint {
       position: absolute;
       z-index: 4;
@@ -1131,10 +1156,11 @@
       </p>
     </section>
     <section class="slide background-slide" aria-label="Video thiệp cưới">
-      <video class="foreground-video" autoplay loop muted playsinline webkit-playsinline preload="metadata" disablepictureinpicture disableremoteplayback aria-label="Video withlove">
+      <video class="foreground-video" loop muted playsinline webkit-playsinline preload="metadata" disablepictureinpicture disableremoteplayback aria-label="Video withlove">
         <source src="withlove.mp4" type="video/mp4">
         Trình duyệt của bạn không hỗ trợ phát video.
       </video>
+      <img class="with-love-fallback" src="anh ngang.webp" alt="Ảnh cưới Việt và Thương" loading="lazy" hidden>
     </section>
     <section class="slide invitation-slide" aria-label="Thiệp cưới Việt và Thương">
       <p class="invitation-story">
@@ -1361,6 +1387,13 @@
 
     const videoCovers = Array.from(videoStage.querySelectorAll(".video-cover"));
     const withLoveVideo = document.querySelector(".foreground-video");
+    const isZaloBrowser = /zalo/i.test(navigator.userAgent);
+    if (isZaloBrowser) {
+      document.documentElement.classList.add("zalo-browser");
+      document.querySelector(".with-love-fallback").hidden = false;
+    } else {
+      withLoveVideo.autoplay = true;
+    }
     const errorMessage = document.querySelector("#video-error");
     const musicToggle = document.querySelector("#music-toggle");
     const backgroundMusic = document.querySelector("#background-music");
@@ -1618,7 +1651,7 @@
       hasStarted = true;
       videoStage.classList.add("is-opening");
       // Gọi play trong cùng thao tác chạm để Safari nhận kích hoạt từ người dùng.
-      playOpeningVideo();
+      if (!isZaloBrowser) playOpeningVideo();
       setMusicEnabled(true);
 
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -1647,7 +1680,7 @@
 
     function showOpeningVideoError() {
       openingVideoUnavailable = true;
-      if (hasStarted) errorMessage.hidden = false;
+      if (hasStarted && !isZaloBrowser) errorMessage.hidden = false;
     }
 
     video.addEventListener("error", showOpeningVideoError);
@@ -1668,7 +1701,7 @@
       video.after(still);
     });
 
-    if ("IntersectionObserver" in window) {
+    if (!isZaloBrowser && "IntersectionObserver" in window) {
       const withLoveObserver = new IntersectionObserver(([entry], observer) => {
         if (!entry.isIntersecting) return;
         observer.disconnect();
