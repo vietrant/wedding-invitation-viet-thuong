@@ -152,6 +152,22 @@
       touch-action: manipulation;
     }
 
+    @media (max-width: 480px) and (orientation: portrait) {
+      .video-stage {
+        height: var(--opening-viewport-height, 100svh);
+        touch-action: pan-y;
+      }
+
+      html.scroll-locked .video-stage {
+        touch-action: none;
+      }
+
+      .video-stage .video,
+      .video-stage .video-cover {
+        object-fit: contain;
+      }
+    }
+
     .video-stage:focus-visible {
       outline: 2px solid #fffaf3;
       outline-offset: -6px;
@@ -1333,6 +1349,16 @@
   <script>
     const video = document.querySelector("#invitation-video");
     const videoStage = document.querySelector("#video-stage");
+    // Keep the opening frame stable when an in-app browser resizes its toolbar.
+    const openingLayout = window.matchMedia("(max-width: 480px) and (orientation: portrait)");
+    function sizeOpeningFrame() {
+      if (!openingLayout.matches) return;
+      const availableHeight = Math.floor(Math.min(window.innerHeight, window.visualViewport?.height ?? window.innerHeight));
+      videoStage.style.setProperty("--opening-viewport-height", availableHeight + "px");
+    }
+    sizeOpeningFrame();
+    openingLayout.addEventListener("change", sizeOpeningFrame);
+
     const videoCovers = Array.from(videoStage.querySelectorAll(".video-cover"));
     const withLoveVideo = document.querySelector(".foreground-video");
     const errorMessage = document.querySelector("#video-error");
