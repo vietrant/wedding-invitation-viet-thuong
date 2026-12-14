@@ -81,7 +81,7 @@
     :root {
       color-scheme: light;
       font-family: Georgia, "Times New Roman", serif;
-      color: #4a453b;
+      color: #5c0f17;
       background: #F6F0ED;
     }
 
@@ -271,9 +271,9 @@
       height: 52px;
       place-items: center;
       padding: 0;
-      border: 1px solid rgba(126, 104, 76, .45);
+      border: 1px solid rgba(139, 26, 36, .45);
       border-radius: 50%;
-      color: #514638;
+      color: #5c0f17;
       background: #F6F0ED;
       box-shadow: 0 4px 16px rgba(58, 48, 34, .18);
       cursor: pointer;
@@ -287,7 +287,7 @@
 
     .music-toggle[aria-pressed="true"] {
       color: #fffaf3;
-      background: #887354;
+      background: #9b1b28;
     }
 
     .music-toggle[aria-pressed="false"]::after {
@@ -303,7 +303,7 @@
     }
 
     .music-toggle:focus-visible {
-      outline: 2px solid #887354;
+      outline: 2px solid #9b1b28;
       outline-offset: 3px;
     }
 
@@ -319,9 +319,9 @@
       bottom: calc(env(safe-area-inset-bottom, 0px) + 78px);
       width: min(280px, calc(100vw - 32px));
       padding: 12px 14px;
-      border: 1px solid rgba(126, 104, 76, .35);
+      border: 1px solid rgba(139, 26, 36, .35);
       border-radius: 12px;
-      color: #514638;
+      color: #5c0f17;
       background: #F6F0ED;
       box-shadow: 0 8px 24px rgba(58, 48, 34, .2);
       font: 13px/1.45 Arial, sans-serif;
@@ -334,7 +334,7 @@
     .music-error a {
       display: inline-block;
       margin-top: 6px;
-      color: #715c3f;
+      color: #9b1b28;
       font-weight: 700;
     }
 
@@ -387,6 +387,17 @@
       background: #F6F0ED;
     }
 
+    /* Hiện trọn khung video "with love", không cắt mép theo chiều cao màn hình. */
+    .background-slide {
+      height: auto;
+    }
+
+    .background-slide .foreground-video {
+      position: static;
+      height: auto;
+      aspect-ratio: auto 9 / 16;
+    }
+
     .invitation-story {
       position: absolute;
       top: 31%;
@@ -431,7 +442,7 @@
       min-height: 100vh;
       min-height: max(100svh, 186cqw);
       text-align: center;
-      color: #514638;
+      color: #5c0f17;
       background: #F6F0ED;
     }
 
@@ -445,7 +456,7 @@
 
     .event-invitation {
       margin: 0;
-      color: #887354;
+      color: #9b1b28;
       font-family: "Corinthia", cursive;
       font-size: 8cqw;
       font-weight: 400;
@@ -461,7 +472,7 @@
       flex-direction: column;
       align-items: center;
       margin: 0;
-      color: #514638;
+      color: #5c0f17;
       font-family: "Corinthia", cursive;
       font-size: 14cqw;
       font-weight: 500;
@@ -469,7 +480,7 @@
     }
 
     .event-couple-ampersand {
-      color: #a58b68;
+      color: #b8434d;
       font-size: .75em;
     }
 
@@ -479,7 +490,7 @@
       align-items: center;
       width: 100%;
       padding: 3cqw 0;
-      border-block: 1px solid rgba(126, 104, 76, .35);
+      border-block: 1px solid rgba(139, 26, 36, .35);
       font-family: "Great Vibes", cursive;
     }
 
@@ -495,7 +506,7 @@
     }
 
     .event-date {
-      border-inline: 1px solid rgba(126, 104, 76, .25);
+      border-inline: 1px solid rgba(139, 26, 36, .25);
       font-variant-numeric: tabular-nums;
       font-size: 9cqw;
     }
@@ -561,9 +572,9 @@
       min-height: 10cqw;
       margin-top: 2cqw;
       padding: 2.5cqw 6cqw;
-      border: 1px solid #887354;
+      border: 1px solid #9b1b28;
       border-radius: 999px;
-      color: #514638;
+      color: #5c0f17;
       background: #F6F0ED;
       font: 700 4cqw/1 Georgia, "Times New Roman", serif;
       text-decoration: none;
@@ -615,7 +626,7 @@
 
     .countdown-slide {
       padding: 0;
-      color: #435348;
+      color: #6e111b;
       container-type: size;
       background: #F6F0ED;
     }
@@ -656,7 +667,7 @@
       opacity: 0;
       translate: none;
       transition: opacity 1s ease;
-      color: #435348;
+      color: #6e111b;
       font-family: "BHN BP Ecatherina", "Great Vibes", cursive;
       font-size: clamp(26px, 8.5cqi, 42px);
       line-height: 1.1;
@@ -687,7 +698,7 @@
     }
 
     .countdown-number {
-      color: #435348;
+      color: #6e111b;
       font-family: "Fz Quagera", "Old Standard TT", Georgia, serif;
       font-size: clamp(30px, 9.5cqi, 48px);
       letter-spacing: .12em;
@@ -700,7 +711,7 @@
       left: 100%;
       width: 1em;
       margin-left: -.5em;
-      color: #435348;
+      color: #6e111b;
       font-family: "Fz Quagera", "Old Standard TT", Georgia, serif;
       font-size: clamp(30px, 9.5cqi, 48px);
       line-height: 1;
@@ -709,7 +720,7 @@
     }
 
     .countdown-label {
-      color: #435348;
+      color: #6e111b;
       font: clamp(7px, 2.2cqi, 11px)/1.2 Arial, sans-serif;
       letter-spacing: .04em;
       text-align: center;
@@ -790,7 +801,7 @@
       padding: 0;
       border: 0;
       border-radius: 0;
-      color: #73764b;
+      color: #9b1b28;
       background: transparent;
       cursor: pointer;
       font: 8cqw/1 Georgia, serif;
@@ -828,16 +839,16 @@
       width: max(8px, 2.5cqw);
       height: max(8px, 2.5cqw);
       border-radius: 50%;
-      background: #dfcfae;
+      background: #e6bfc0;
       content: "";
     }
 
     .gallery-dot.is-active::before {
-      background: #858652;
+      background: #9b1b28;
     }
 
     .gallery-dot:focus-visible {
-      outline: 2px solid #514638;
+      outline: 2px solid #5c0f17;
       outline-offset: 2px;
     }
 
@@ -863,7 +874,7 @@
       flex-direction: column;
       align-items: center;
       padding: 12cqw 8cqw 24cqw;
-      color: #514638;
+      color: #5c0f17;
       background: #F6F0ED;
       font-family: "Old Standard TT", Georgia, serif;
       text-align: center;
@@ -876,7 +887,7 @@
 
     .rsvp-title {
       margin: 0 0 2cqw;
-      color: #887354;
+      color: #9b1b28;
       font: 400 13cqw/1.2 "Corinthia", cursive;
     }
 
@@ -906,7 +917,7 @@
     .rsvp-field textarea {
       width: 100%;
       padding: 11px 14px;
-      border: 1px solid rgba(126, 104, 76, .45);
+      border: 1px solid rgba(139, 26, 36, .45);
       border-radius: 12px;
       color: inherit;
       background: #fffdfb;
@@ -937,14 +948,14 @@
       gap: 8px;
       min-height: 46px;
       padding: 8px 12px;
-      border: 1px solid rgba(126, 104, 76, .45);
+      border: 1px solid rgba(139, 26, 36, .45);
       border-radius: 12px;
       background: #fffdfb;
       cursor: pointer;
     }
 
     .rsvp-choices input {
-      accent-color: #887354;
+      accent-color: #9b1b28;
     }
 
     .rsvp-trap {
@@ -957,7 +968,7 @@
       border: 0;
       border-radius: 999px;
       color: #fffaf3;
-      background: #887354;
+      background: #9b1b28;
       font: 700 16px/1 Georgia, "Times New Roman", serif;
       cursor: pointer;
     }
@@ -1603,6 +1614,15 @@
 
     video.addEventListener("ended", () => {
       hasEnded = true;
+
+      // Giữ khung hình cuối trên canvas, tránh mất hình khi trình duyệt nhả video lúc cuộn đi.
+      const still = document.createElement("canvas");
+      still.className = "video";
+      still.setAttribute("aria-hidden", "true");
+      still.width = video.videoWidth;
+      still.height = video.videoHeight;
+      still.getContext("2d").drawImage(video, 0, 0);
+      video.after(still);
     });
 
     video.addEventListener("pause", () => {
