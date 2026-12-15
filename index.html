@@ -212,12 +212,13 @@
       visibility: hidden;
     }
 
-    .zalo-browser .video-stage .video {
+    /* Zalo mở thẻ video thành trình phát riêng, nên dùng ảnh động thay thế. */
+    .zalo-browser .video-stage video.video {
       display: none;
     }
 
     .zalo-browser .video-stage.is-opening {
-      background: #7b161e url("d1.webp") center / contain no-repeat;
+      background: #7b161e;
     }
 
     .with-love-fallback {
@@ -225,8 +226,6 @@
       width: 100%;
       height: auto;
       aspect-ratio: 9 / 16;
-      object-fit: contain;
-      background: #F6F0ED;
     }
 
     .with-love-fallback[hidden] {
@@ -1160,7 +1159,7 @@
         <source src="withlove.mp4" type="video/mp4">
         Trình duyệt của bạn không hỗ trợ phát video.
       </video>
-      <img class="with-love-fallback" src="anh ngang.webp" alt="Ảnh cưới Việt và Thương" loading="lazy" hidden>
+      <img class="with-love-fallback" data-src="withlove-zalo.webp" alt="Ảnh cưới Việt và Thương" hidden>
     </section>
     <section class="slide invitation-slide" aria-label="Thiệp cưới Việt và Thương">
       <p class="invitation-story">
@@ -1387,10 +1386,24 @@
 
     const videoCovers = Array.from(videoStage.querySelectorAll(".video-cover"));
     const withLoveVideo = document.querySelector(".foreground-video");
-    const isZaloBrowser = /zalo/i.test(navigator.userAgent);
+    // Thêm ?zalo=1 vào link để xem thử giao diện Zalo trên trình duyệt thường.
+    const isZaloBrowser = /zalo/i.test(navigator.userAgent) || /[?&]zalo=1/.test(location.search);
+    let introImageSource = "intro-zalo.webp";
     if (isZaloBrowser) {
       document.documentElement.classList.add("zalo-browser");
-      document.querySelector(".with-love-fallback").hidden = false;
+      const fallback = document.querySelector(".with-love-fallback");
+      fallback.src = fallback.dataset.src;
+      fallback.hidden = false;
+      // Gỡ hẳn thẻ video để trình duyệt Zalo không có gì để mở riêng.
+      withLoveVideo.remove();
+      video.querySelector("source").remove();
+      video.removeAttribute("preload");
+      video.load();
+      // Tải sẵn ảnh động để khi chạm nó chạy từ khung hình đầu.
+      fetch(introImageSource)
+        .then((response) => (response.ok ? response.blob() : Promise.reject()))
+        .then((blob) => { introImageSource = URL.createObjectURL(blob); })
+        .catch(() => {});
     } else {
       withLoveVideo.autoplay = true;
     }
@@ -1651,7 +1664,15 @@
       hasStarted = true;
       videoStage.classList.add("is-opening");
       // Gọi play trong cùng thao tác chạm để Safari nhận kích hoạt từ người dùng.
-      if (!isZaloBrowser) playOpeningVideo();
+      if (!isZaloBrowser) {
+        playOpeningVideo();
+      } else {
+        const intro = document.createElement("img");
+        intro.className = "video";
+        intro.alt = "";
+        intro.src = introImageSource;
+        video.after(intro);
+      }
       setMusicEnabled(true);
 
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -1684,7 +1705,7 @@
     }
 
     video.addEventListener("error", showOpeningVideoError);
-    video.querySelector("source").addEventListener("error", showOpeningVideoError);
+    video.querySelector("source")?.addEventListener("error", showOpeningVideoError);
     video.addEventListener("playing", () => { errorMessage.hidden = true; });
 
     video.addEventListener("ended", () => {
