@@ -165,6 +165,16 @@
       }
     }
 
+    .video-stage .video {
+      object-position: center 85%;
+    }
+
+    @media (max-width: 480px) and (orientation: portrait) {
+      .video-stage .video {
+        object-position: center bottom;
+      }
+    }
+
     .video-stage:focus-visible {
       outline: 2px solid #fffaf3;
       outline-offset: -6px;
@@ -1061,10 +1071,25 @@
       height: 100svh;
       min-height: 150cqw;
       padding: 8cqw 6cqw;
-      color: #fbeee0;
-      background: #6f0618 url("red-canvas.webp") top center / 100% auto repeat-y;
+      color: #6e111b;
+      background: #e6e4df url("beige-canvas.webp") top center / max(100%, 56.25svh) auto repeat-y;
       font-family: "Old Standard TT", Georgia, serif;
       text-align: center;
+    }
+
+    .calendar-slide::before {
+      position: absolute;
+      inset: 0;
+      background: url("calendar-photo.webp") center / cover no-repeat;
+      content: "";
+      opacity: .07;
+      -webkit-mask-image: linear-gradient(transparent, #000 40%);
+      mask-image: linear-gradient(transparent, #000 40%);
+      pointer-events: none;
+    }
+
+    .calendar-slide > * {
+      position: relative;
     }
 
     .calendar-title {
@@ -1084,6 +1109,7 @@
       width: 100%;
       font-family: "Caveat", cursive;
       font-size: 7cqw;
+      font-weight: 700;
     }
 
     .calendar-grid b,
@@ -1094,7 +1120,7 @@
     }
 
     .calendar-grid b {
-      border-bottom: 1px solid rgba(251, 238, 224, .4);
+      border-bottom: 1px solid rgba(111, 6, 24, .35);
       font-size: 5.6cqw;
       font-weight: 400;
     }
@@ -1110,7 +1136,7 @@
       width: 13cqw;
       height: 12cqw;
       fill: none;
-      stroke: #f6cfd2;
+      stroke: #c4213a;
       stroke-width: 4;
       stroke-linecap: round;
       transform: translate(-50%, -50%);
@@ -1184,7 +1210,7 @@
       </p>
     </section>
     <section class="slide background-slide" aria-label="Video thiệp cưới">
-      <video class="foreground-video" loop muted playsinline webkit-playsinline preload="metadata" disablepictureinpicture disableremoteplayback aria-label="Video withlove">
+      <video class="foreground-video" loop muted playsinline webkit-playsinline preload="auto" poster="withlove-poster.webp" disablepictureinpicture disableremoteplayback aria-label="Video withlove">
         <source src="withlove.mp4" type="video/mp4">
         Trình duyệt của bạn không hỗ trợ phát video.
       </video>
@@ -1421,7 +1447,6 @@
 
     const videoCovers = Array.from(videoStage.querySelectorAll(".video-cover"));
     const withLoveVideo = document.querySelector(".foreground-video");
-    withLoveVideo.autoplay = true;
     const errorMessage = document.querySelector("#video-error");
     const musicToggle = document.querySelector("#music-toggle");
     const backgroundMusic = document.querySelector("#background-music");
@@ -1732,12 +1757,17 @@
     });
 
     if ("IntersectionObserver" in window) {
-      const withLoveObserver = new IntersectionObserver(([entry], observer) => {
-        if (!entry.isIntersecting) return;
-        observer.disconnect();
-        withLoveVideo.play().catch(() => {});
-      }, { threshold: 0.25 });
-      withLoveObserver.observe(withLoveVideo);
+      // Cuộn tới thì phát từ đầu; rời khỏi trang thì dừng và tua về đầu.
+      new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) {
+          withLoveVideo.pause();
+          withLoveVideo.currentTime = 0;
+        } else if (entry.intersectionRatio >= 0.25 && withLoveVideo.paused) {
+          withLoveVideo.play().catch(() => {});
+        }
+      }, { threshold: [0, 0.25] }).observe(withLoveVideo);
+    } else {
+      withLoveVideo.autoplay = true;
     }
 
     videoStage.addEventListener("contextmenu", (event) => {
