@@ -212,30 +212,6 @@
       visibility: hidden;
     }
 
-    /* Zalo mở thẻ video thành trình phát riêng, nên dùng ảnh động thay thế. */
-    .zalo-browser .video-stage video.video {
-      display: none;
-    }
-
-    .zalo-browser .video-stage.is-opening {
-      background: #7b161e;
-    }
-
-    .with-love-fallback {
-      display: block;
-      width: 100%;
-      height: auto;
-      aspect-ratio: 9 / 16;
-    }
-
-    .with-love-fallback[hidden] {
-      display: none;
-    }
-
-    .zalo-browser .background-slide .foreground-video {
-      display: none;
-    }
-
     .tap-hint {
       position: absolute;
       z-index: 4;
@@ -1159,7 +1135,6 @@
         <source src="withlove.mp4" type="video/mp4">
         Trình duyệt của bạn không hỗ trợ phát video.
       </video>
-      <img class="with-love-fallback" data-src="withlove-zalo.webp" alt="Ảnh cưới Việt và Thương" hidden>
     </section>
     <section class="slide invitation-slide" aria-label="Thiệp cưới Việt và Thương">
       <p class="invitation-story">
@@ -1386,106 +1361,7 @@
 
     const videoCovers = Array.from(videoStage.querySelectorAll(".video-cover"));
     const withLoveVideo = document.querySelector(".foreground-video");
-    // Thêm ?zalo=1 vào link để xem thử giao diện Zalo trên trình duyệt thường.
-    const isZaloBrowser = /zalo/i.test(navigator.userAgent) || /[?&]zalo=1/.test(location.search);
-    let playIntroFrames = null;
-
-    // Phát cảnh mở thiệp bằng chuỗi ảnh JPEG trên canvas. Ảnh động WebP giải mã bằng CPU nên bị giật.
-    // File gồm: số mục, độ dài từng mục, rồi các khung JPEG (phần có chuyển động) và ảnh tĩnh cuối.
-    function createIntroPlayer(video) {
-      const FPS = 24;
-      const canvas = document.createElement("canvas");
-      canvas.className = "video";
-      canvas.setAttribute("aria-hidden", "true");
-      canvas.width = 1080;
-      canvas.height = 1920;
-      const movingHeight = 1120; // phần phía dưới đứng yên
-      const context = canvas.getContext("2d");
-      video.after(canvas);
-
-      const decode = (blob) => {
-        if (window.createImageBitmap) return createImageBitmap(blob);
-        const image = new Image();
-        image.src = URL.createObjectURL(blob);
-        return image.decode().then(() => image);
-      };
-
-      const loaded = fetch("intro-frames.bin")
-        .then((response) => (response.ok ? response.arrayBuffer() : Promise.reject()))
-        .then(async (buffer) => {
-          const view = new DataView(buffer);
-          const count = view.getUint32(0, true);
-          let offset = 4 * (count + 1);
-          const blobs = [];
-          for (let i = 0; i < count; i += 1) {
-            const length = view.getUint32(4 * (i + 1), true);
-            blobs.push(new Blob([new Uint8Array(buffer, offset, length)], { type: "image/jpeg" }));
-            offset += length;
-          }
-          const still = await decode(blobs.pop());
-          context.drawImage(still, 0, 0, 1080, 1920);
-          context.drawImage(await decode(blobs[0]), 0, 0, 1080, movingHeight);
-          return { blobs, still };
-        });
-
-      const play = ({ blobs, still }) => {
-        const ready = new Map();
-        const pending = new Set();
-        let start = null;
-        let drawn = -1;
-        const tick = (now) => {
-          if (start === null) start = now;
-          const index = Math.min(blobs.length - 1, Math.floor((now - start) * FPS / 1000));
-          // Giải mã trước vài khung, bỏ các khung đã qua.
-          for (let i = index; i < Math.min(blobs.length, index + 8); i += 1) {
-            if (ready.has(i) || pending.has(i)) continue;
-            pending.add(i);
-            decode(blobs[i]).then((frame) => ready.set(i, frame)).catch(() => {});
-          }
-          let newest = -1;
-          ready.forEach((frame, i) => { if (i <= index && i > newest) newest = i; });
-          if (newest > drawn) {
-            context.drawImage(ready.get(newest), 0, 0, 1080, movingHeight);
-            drawn = newest;
-          }
-          ready.forEach((frame, i) => {
-            if (i >= index) return;
-            frame.close?.();
-            ready.delete(i);
-          });
-          if (index === blobs.length - 1) {
-            context.drawImage(still, 0, 0, 1080, 1920);
-            return;
-          }
-          window.requestAnimationFrame(tick);
-        };
-        window.requestAnimationFrame(tick);
-      };
-
-      return () => loaded.then(play).catch(() => {
-        // Không tải được chuỗi ảnh thì dùng ảnh động.
-        const image = document.createElement("img");
-        image.className = "video";
-        image.alt = "";
-        image.src = "intro-zalo.webp?v=24fps";
-        canvas.replaceWith(image);
-      });
-    }
-
-    if (isZaloBrowser) {
-      document.documentElement.classList.add("zalo-browser");
-      const fallback = document.querySelector(".with-love-fallback");
-      fallback.src = fallback.dataset.src;
-      fallback.hidden = false;
-      // Gỡ hẳn thẻ video để trình duyệt Zalo không có gì để mở riêng.
-      withLoveVideo.remove();
-      video.querySelector("source").remove();
-      video.removeAttribute("preload");
-      video.load();
-      playIntroFrames = createIntroPlayer(video);
-    } else {
-      withLoveVideo.autoplay = true;
-    }
+    withLoveVideo.autoplay = true;
     const errorMessage = document.querySelector("#video-error");
     const musicToggle = document.querySelector("#music-toggle");
     const backgroundMusic = document.querySelector("#background-music");
@@ -1743,11 +1619,7 @@
       hasStarted = true;
       videoStage.classList.add("is-opening");
       // Gọi play trong cùng thao tác chạm để Safari nhận kích hoạt từ người dùng.
-      if (!isZaloBrowser) {
-        playOpeningVideo();
-      } else {
-        playIntroFrames();
-      }
+      playOpeningVideo();
       // Tạm tắt tự phát nhạc. Đổi thành true để bật lại; khách vẫn bật được bằng nút nhạc.
       const AUTO_PLAY_MUSIC = false;
       if (AUTO_PLAY_MUSIC) setMusicEnabled(true);
@@ -1778,11 +1650,11 @@
 
     function showOpeningVideoError() {
       openingVideoUnavailable = true;
-      if (hasStarted && !isZaloBrowser) errorMessage.hidden = false;
+      if (hasStarted) errorMessage.hidden = false;
     }
 
     video.addEventListener("error", showOpeningVideoError);
-    video.querySelector("source")?.addEventListener("error", showOpeningVideoError);
+    video.querySelector("source").addEventListener("error", showOpeningVideoError);
     video.addEventListener("playing", () => { errorMessage.hidden = true; });
 
     video.addEventListener("ended", () => {
@@ -1799,7 +1671,7 @@
       video.after(still);
     });
 
-    if (!isZaloBrowser && "IntersectionObserver" in window) {
+    if ("IntersectionObserver" in window) {
       const withLoveObserver = new IntersectionObserver(([entry], observer) => {
         if (!entry.isIntersecting) return;
         observer.disconnect();
