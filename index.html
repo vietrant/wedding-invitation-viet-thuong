@@ -998,6 +998,77 @@
       line-height: 1.5;
     }
 
+    .gift-button {
+      min-height: 48px;
+      margin-top: 4px;
+      padding: 0 32px;
+      border: 1px solid #9b1b28;
+      border-radius: 999px;
+      color: #9b1b28;
+      background: transparent;
+      font: 700 16px/1 Georgia, "Times New Roman", serif;
+      cursor: pointer;
+    }
+
+    .gift-button[hidden] {
+      display: none;
+    }
+
+    .gift-dialog {
+      width: min(88vw, 360px);
+      max-height: 90vh;
+      padding: 0;
+      border: 0;
+      border-radius: 20px;
+      color: #5c0f17;
+      background: #F6F0ED;
+      font-family: "Old Standard TT", Georgia, serif;
+      text-align: center;
+    }
+
+    .gift-dialog::backdrop {
+      background: rgba(40, 6, 10, .7);
+    }
+
+    html:has(.gift-dialog[open]) {
+      overflow: hidden;
+    }
+
+    .gift-card {
+      padding: 20px;
+    }
+
+    .gift-title {
+      margin: 0 0 12px;
+      color: #9b1b28;
+      font: 400 44px/1.2 "Corinthia", cursive;
+    }
+
+    .gift-qr {
+      display: block;
+      width: 100%;
+      max-height: 55vh;
+      object-fit: contain;
+      border-radius: 12px;
+    }
+
+    .gift-hint {
+      margin: 12px 0;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .gift-close {
+      min-height: 44px;
+      padding: 0 32px;
+      border: 0;
+      border-radius: 999px;
+      color: #fffaf3;
+      background: #9b1b28;
+      font: 700 15px/1 Georgia, "Times New Roman", serif;
+      cursor: pointer;
+    }
+
     .calendar-slide {
       aspect-ratio: auto;
       display: flex;
@@ -1177,6 +1248,50 @@
       </div>
     </section>
 
+    <section class="slide calendar-slide" aria-label="Lịch tháng 12 năm 2026, ngày cưới 27">
+      <h2 class="calendar-title">Tháng 12</h2>
+      <p class="calendar-year">2026</p>
+      <div class="calendar-grid">
+          <b>T2</b><b>T3</b><b>T4</b><b>T5</b><b>T6</b><b>T7</b><b>CN</b>
+          <span></span>
+          <span>1</span>
+          <span>2</span>
+          <span>3</span>
+          <span>4</span>
+          <span>5</span>
+          <span>6</span>
+          <span>7</span>
+          <span>8</span>
+          <span>9</span>
+          <span>10</span>
+          <span>11</span>
+          <span>12</span>
+          <span>13</span>
+          <span>14</span>
+          <span>15</span>
+          <span>16</span>
+          <span>17</span>
+          <span>18</span>
+          <span>19</span>
+          <span>20</span>
+          <span>21</span>
+          <span>22</span>
+          <span>23</span>
+          <span>24</span>
+          <span>25</span>
+          <span>26</span>
+          <span class="calendar-wedding" aria-label="27, ngày cưới">
+            <svg viewBox="0 0 100 92" aria-hidden="true"><path d="M50 86C20 66 5 49 5 30 5 15 16 5 29 5c10 0 17 6 21 15C54 11 62 5 72 5c14 0 23 11 23 25 0 20-16 37-45 56-4 2-8 3-11 2"/></svg>27</span>
+          <span>28</span>
+          <span>29</span>
+          <span>30</span>
+          <span>31</span>
+          <span></span>
+          <span></span>
+          <span></span>
+      </div>
+    </section>
+
     <section class="slide gallery-slide" aria-label="Album ảnh cưới Việt và Thương">
       <div class="gallery-carousel" id="gallery-carousel" aria-label="Ảnh cưới Việt và Thương">
         <div class="gallery-main">
@@ -1281,55 +1396,21 @@
         <button class="rsvp-submit" type="submit">Gửi xác nhận</button>
         <p class="rsvp-status" role="status"></p>
       </form>
-    </section>
-
-    <section class="slide calendar-slide" aria-label="Lịch tháng 12 năm 2026, ngày cưới 27">
-      <h2 class="calendar-title">Tháng 12</h2>
-      <p class="calendar-year">2026</p>
-      <div class="calendar-grid">
-          <b>T2</b><b>T3</b><b>T4</b><b>T5</b><b>T6</b><b>T7</b><b>CN</b>
-          <span></span>
-          <span>1</span>
-          <span>2</span>
-          <span>3</span>
-          <span>4</span>
-          <span>5</span>
-          <span>6</span>
-          <span>7</span>
-          <span>8</span>
-          <span>9</span>
-          <span>10</span>
-          <span>11</span>
-          <span>12</span>
-          <span>13</span>
-          <span>14</span>
-          <span>15</span>
-          <span>16</span>
-          <span>17</span>
-          <span>18</span>
-          <span>19</span>
-          <span>20</span>
-          <span>21</span>
-          <span>22</span>
-          <span>23</span>
-          <span>24</span>
-          <span>25</span>
-          <span>26</span>
-          <span class="calendar-wedding" aria-label="27, ngày cưới">
-            <svg viewBox="0 0 100 92" aria-hidden="true"><path d="M50 86C20 66 5 49 5 30 5 15 16 5 29 5c10 0 17 6 21 15C54 11 62 5 72 5c14 0 23 11 23 25 0 20-16 37-45 56-4 2-8 3-11 2"/></svg>27</span>
-          <span>28</span>
-          <span>29</span>
-          <span>30</span>
-          <span>31</span>
-          <span></span>
-          <span></span>
-          <span></span>
-      </div>
+      <button class="gift-button" type="button" hidden>Gửi quà mừng</button>
     </section>
 
     <section class="slide story-slide" aria-label="Our Story"></section>
     <section class="slide end-slide" aria-label="Trang kết thúc thiệp cưới"></section>
   </main>
+
+  <dialog class="gift-dialog" aria-labelledby="gift-title">
+    <div class="gift-card">
+      <h2 class="gift-title" id="gift-title">Gửi quà mừng</h2>
+      <img class="gift-qr" alt="Mã QR gửi quà mừng cho Việt và Thương">
+      <p class="gift-hint">Nhấn giữ ảnh để lưu mã QR, hoặc quét bằng ứng dụng ngân hàng.</p>
+      <form method="dialog"><button class="gift-close">Đóng</button></form>
+    </div>
+  </dialog>
 
   <audio id="background-music" src="mbg.mp3" preload="auto" loop hidden></audio>
   <button
@@ -1425,7 +1506,7 @@
         [".calendar-title, .calendar-year", (i) => i * 0.15],
         [".calendar-grid > *", (i) => 0.3 + Math.floor(i / 7) * 0.12],
         [".countdown-unit", (i) => i * 0.12],
-        [".rsvp-title, .rsvp-note, .rsvp-form", (i) => i * 0.15]
+        [".rsvp-title, .rsvp-note, .rsvp-form, .gift-button", (i) => i * 0.15]
       ].forEach(([selector, delay]) => {
         document.querySelectorAll(selector).forEach((element, index) => {
           element.classList.add("scroll-reveal-line");
@@ -1686,6 +1767,23 @@
 
     // Dán URL /exec của Google Apps Script vào đây. Để trống thì màn xác nhận được ẩn.
     const RSVP_ENDPOINT = "https://script.google.com/macros/s/AKfycbzWDvyV9SVP61YPqKeEMRItFRJoGG9NPnIi4XPD46dB4SlI39rbwPQEtnQWzXZcuu-V/exec";
+
+    // Đường dẫn ảnh mã QR nhận quà. Để trống thì nút "Gửi quà mừng" được ẩn.
+    const GIFT_QR = "gift-qr.png";
+
+    if (GIFT_QR) {
+      const giftButton = document.querySelector(".gift-button");
+      const giftDialog = document.querySelector(".gift-dialog");
+      giftButton.hidden = false;
+      giftButton.addEventListener("click", () => {
+        giftDialog.querySelector(".gift-qr").src = GIFT_QR;
+        giftDialog.showModal();
+      });
+      // Chạm ra vùng tối bên ngoài để đóng.
+      giftDialog.addEventListener("click", (event) => {
+        if (event.target === giftDialog) giftDialog.close();
+      });
+    }
 
     document.documentElement.classList.add("scroll-locked");
 
