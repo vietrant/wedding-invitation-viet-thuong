@@ -1673,7 +1673,9 @@
         intro.src = introImageSource;
         video.after(intro);
       }
-      setMusicEnabled(true);
+      // Tạm tắt tự phát nhạc. Đổi thành true để bật lại; khách vẫn bật được bằng nút nhạc.
+      const AUTO_PLAY_MUSIC = false;
+      if (AUTO_PLAY_MUSIC) setMusicEnabled(true);
 
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         unlockInvitation();
