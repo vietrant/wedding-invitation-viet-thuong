@@ -1388,7 +1388,7 @@
     const withLoveVideo = document.querySelector(".foreground-video");
     // Thêm ?zalo=1 vào link để xem thử giao diện Zalo trên trình duyệt thường.
     const isZaloBrowser = /zalo/i.test(navigator.userAgent) || /[?&]zalo=1/.test(location.search);
-    let introImageSource = "intro-zalo.webp";
+    let introImageSource = "intro-zalo.webp?v=24fps";
     if (isZaloBrowser) {
       document.documentElement.classList.add("zalo-browser");
       const fallback = document.querySelector(".with-love-fallback");
