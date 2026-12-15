@@ -1388,7 +1388,90 @@
     const withLoveVideo = document.querySelector(".foreground-video");
     // Thêm ?zalo=1 vào link để xem thử giao diện Zalo trên trình duyệt thường.
     const isZaloBrowser = /zalo/i.test(navigator.userAgent) || /[?&]zalo=1/.test(location.search);
-    let introImageSource = "intro-zalo.webp?v=24fps";
+    let playIntroFrames = null;
+
+    // Phát cảnh mở thiệp bằng chuỗi ảnh JPEG trên canvas. Ảnh động WebP giải mã bằng CPU nên bị giật.
+    // File gồm: số mục, độ dài từng mục, rồi các khung JPEG (phần có chuyển động) và ảnh tĩnh cuối.
+    function createIntroPlayer(video) {
+      const FPS = 24;
+      const canvas = document.createElement("canvas");
+      canvas.className = "video";
+      canvas.setAttribute("aria-hidden", "true");
+      canvas.width = 1080;
+      canvas.height = 1920;
+      const movingHeight = 1120; // phần phía dưới đứng yên
+      const context = canvas.getContext("2d");
+      video.after(canvas);
+
+      const decode = (blob) => {
+        if (window.createImageBitmap) return createImageBitmap(blob);
+        const image = new Image();
+        image.src = URL.createObjectURL(blob);
+        return image.decode().then(() => image);
+      };
+
+      const loaded = fetch("intro-frames.bin")
+        .then((response) => (response.ok ? response.arrayBuffer() : Promise.reject()))
+        .then(async (buffer) => {
+          const view = new DataView(buffer);
+          const count = view.getUint32(0, true);
+          let offset = 4 * (count + 1);
+          const blobs = [];
+          for (let i = 0; i < count; i += 1) {
+            const length = view.getUint32(4 * (i + 1), true);
+            blobs.push(new Blob([new Uint8Array(buffer, offset, length)], { type: "image/jpeg" }));
+            offset += length;
+          }
+          const still = await decode(blobs.pop());
+          context.drawImage(still, 0, 0, 1080, 1920);
+          context.drawImage(await decode(blobs[0]), 0, 0, 1080, movingHeight);
+          return { blobs, still };
+        });
+
+      const play = ({ blobs, still }) => {
+        const ready = new Map();
+        const pending = new Set();
+        let start = null;
+        let drawn = -1;
+        const tick = (now) => {
+          if (start === null) start = now;
+          const index = Math.min(blobs.length - 1, Math.floor((now - start) * FPS / 1000));
+          // Giải mã trước vài khung, bỏ các khung đã qua.
+          for (let i = index; i < Math.min(blobs.length, index + 8); i += 1) {
+            if (ready.has(i) || pending.has(i)) continue;
+            pending.add(i);
+            decode(blobs[i]).then((frame) => ready.set(i, frame)).catch(() => {});
+          }
+          let newest = -1;
+          ready.forEach((frame, i) => { if (i <= index && i > newest) newest = i; });
+          if (newest > drawn) {
+            context.drawImage(ready.get(newest), 0, 0, 1080, movingHeight);
+            drawn = newest;
+          }
+          ready.forEach((frame, i) => {
+            if (i >= index) return;
+            frame.close?.();
+            ready.delete(i);
+          });
+          if (index === blobs.length - 1) {
+            context.drawImage(still, 0, 0, 1080, 1920);
+            return;
+          }
+          window.requestAnimationFrame(tick);
+        };
+        window.requestAnimationFrame(tick);
+      };
+
+      return () => loaded.then(play).catch(() => {
+        // Không tải được chuỗi ảnh thì dùng ảnh động.
+        const image = document.createElement("img");
+        image.className = "video";
+        image.alt = "";
+        image.src = "intro-zalo.webp?v=24fps";
+        canvas.replaceWith(image);
+      });
+    }
+
     if (isZaloBrowser) {
       document.documentElement.classList.add("zalo-browser");
       const fallback = document.querySelector(".with-love-fallback");
@@ -1399,11 +1482,7 @@
       video.querySelector("source").remove();
       video.removeAttribute("preload");
       video.load();
-      // Tải sẵn ảnh động để khi chạm nó chạy từ khung hình đầu.
-      fetch(introImageSource)
-        .then((response) => (response.ok ? response.blob() : Promise.reject()))
-        .then((blob) => { introImageSource = URL.createObjectURL(blob); })
-        .catch(() => {});
+      playIntroFrames = createIntroPlayer(video);
     } else {
       withLoveVideo.autoplay = true;
     }
@@ -1667,11 +1746,7 @@
       if (!isZaloBrowser) {
         playOpeningVideo();
       } else {
-        const intro = document.createElement("img");
-        intro.className = "video";
-        intro.alt = "";
-        intro.src = introImageSource;
-        video.after(intro);
+        playIntroFrames();
       }
       // Tạm tắt tự phát nhạc. Đổi thành true để bật lại; khách vẫn bật được bằng nút nhạc.
       const AUTO_PLAY_MUSIC = false;
