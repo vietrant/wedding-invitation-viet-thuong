@@ -1304,8 +1304,8 @@
     </section>
     <section class="slide collage-slide" aria-label="Từ đó đến mãi mãi">
       <svg class="collage-stitch" aria-hidden="true"><rect x="0" y="0" width="100%" height="100%"/></svg>
-      <img class="collage-rose collage-rose--top" loading="lazy" decoding="async" src="hoa-ba-nu.webp" alt="" draggable="false">
-      <img class="collage-rose collage-rose--bottom" loading="lazy" decoding="async" src="hoa-chuoi-ngoc.webp" alt="" draggable="false">
+      <img class="collage-rose collage-rose--top" loading="eager" decoding="async" src="hoa-ba-nu.webp" alt="" draggable="false">
+      <img class="collage-rose collage-rose--bottom" loading="eager" decoding="async" src="hoa-chuoi-ngoc.webp" alt="" draggable="false">
       <div class="collage">
         <p class="collage-title">From then</p>
         <img class="collage-photo collage-photo--main" loading="lazy" decoding="async" src="gallery/DSC00445.webp" alt="Chú rể và cô dâu ngồi bên nhau" draggable="false">
@@ -1607,7 +1607,7 @@
         [".calendar-title, .calendar-year", (i) => i * 0.15],
         [".calendar-grid > *", (i) => 0.3 + Math.floor(i / 7) * 0.12],
         [".countdown-unit", (i) => i * 0.12],
-        [".collage-rose, .collage > *, .thanks-text > *, .rsvp-title, .rsvp-note, .rsvp-form, .gift-button", (i) => i * 0.15]
+        [".collage > :not(.collage-rose), .thanks-text > *, .rsvp-title, .rsvp-note, .rsvp-form, .gift-button", (i) => i * 0.15]
       ].forEach(([selector, delay]) => {
         document.querySelectorAll(selector).forEach((element, index) => {
           element.classList.add("scroll-reveal-line");
