@@ -821,39 +821,13 @@
       right: 3%;
     }
 
-    .gallery-dots {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0 2cqw;
-    }
-
-    .gallery-dot {
-      display: grid;
-      place-items: center;
-      width: max(24px, 6.5cqw);
-      height: max(32px, 8cqw);
-      padding: 0;
-      border: 0;
-      background: transparent;
-      cursor: pointer;
-    }
-
-    .gallery-dot::before {
-      width: max(8px, 2.5cqw);
-      height: max(8px, 2.5cqw);
-      border-radius: 50%;
-      background: #e6bfc0;
-      content: "";
-    }
-
-    .gallery-dot.is-active::before {
-      background: #9b1b28;
-    }
-
-    .gallery-dot:focus-visible {
-      outline: 2px solid #5c0f17;
-      outline-offset: 2px;
+    .gallery-counter {
+      align-self: center;
+      margin: 0;
+      color: #9b1b28;
+      font: 400 4.5cqw/1 "Old Standard TT", Georgia, serif;
+      letter-spacing: .12em;
+      text-align: center;
     }
 
     .gallery-footer {
@@ -1072,8 +1046,8 @@
       height: 100svh;
       min-height: 150cqw;
       padding: 8cqw 6cqw;
-      color: #6e111b;
-      background: #e6e4df url("beige-canvas.webp") top center / max(100%, 56.25svh) auto repeat-y;
+      color: #fbeee6;
+      background: #6b0a18 url("red-canvas.webp") center / cover no-repeat;
       font-family: "Old Standard TT", Georgia, serif;
       text-align: center;
     }
@@ -1121,7 +1095,7 @@
     }
 
     .calendar-grid b {
-      border-bottom: 1px solid rgba(111, 6, 24, .35);
+      border-bottom: 1px solid rgba(251, 238, 230, .4);
       font-size: 5.6cqw;
       font-weight: 400;
     }
@@ -1137,7 +1111,7 @@
       width: 13cqw;
       height: 12cqw;
       fill: none;
-      stroke: #c4213a;
+      stroke: #f6d9a8;
       stroke-width: 4;
       stroke-linecap: round;
       transform: translate(-50%, -50%);
@@ -1305,34 +1279,34 @@
       <div class="gallery-carousel" id="gallery-carousel" aria-label="Ảnh cưới Việt và Thương">
         <div class="gallery-main">
           <div class="gallery-track" id="gallery-track">
-            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00006.JPG" alt="Ảnh cưới Việt và Thương 1" loading="lazy" decoding="async" draggable="false"></figure>
-            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00136.JPG" alt="Ảnh cưới Việt và Thương 2" loading="lazy" decoding="async" draggable="false"></figure>
-            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00202.JPG" alt="Ảnh cưới Việt và Thương 3" loading="lazy" decoding="async" draggable="false"></figure>
-            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00230.JPG" alt="Ảnh cưới Việt và Thương 4" loading="lazy" decoding="async" draggable="false"></figure>
-            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00341.JPG" alt="Ảnh cưới Việt và Thương 5" loading="lazy" decoding="async" draggable="false"></figure>
-            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00439.JPG" alt="Ảnh cưới Việt và Thương 6" loading="lazy" decoding="async" draggable="false"></figure>
-            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00483.JPG" alt="Ảnh cưới Việt và Thương 7" loading="lazy" decoding="async" draggable="false"></figure>
-            <figure class="gallery-slide-item"><img src="anh cuoi/DSC00501.JPG" alt="Ảnh cưới Việt và Thương 8" loading="lazy" decoding="async" draggable="false"></figure>
-            <figure class="gallery-slide-item"><img src="anh cuoi/DSC09491.JPG" alt="Ảnh cưới Việt và Thương 9" loading="lazy" decoding="async" draggable="false"></figure>
-            <figure class="gallery-slide-item"><img src="anh cuoi/DSC09531.JPG" alt="Ảnh cưới Việt và Thương 10" loading="lazy" decoding="async" draggable="false"></figure>
-            <figure class="gallery-slide-item"><img src="anh cuoi/DSC09636.JPG" alt="Ảnh cưới Việt và Thương 11" loading="lazy" decoding="async" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="gallery/DSC00017.webp" alt="Ảnh cưới Việt và Thương 1" loading="lazy" decoding="async" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="gallery/DSC00093.webp" alt="Ảnh cưới Việt và Thương 2" loading="lazy" decoding="async" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="gallery/DSC00101.webp" alt="Ảnh cưới Việt và Thương 3" loading="lazy" decoding="async" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="gallery/DSC00206.webp" alt="Ảnh cưới Việt và Thương 4" loading="lazy" decoding="async" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="gallery/DSC00258.webp" alt="Ảnh cưới Việt và Thương 5" loading="lazy" decoding="async" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="gallery/DSC00326.webp" alt="Ảnh cưới Việt và Thương 6" loading="lazy" decoding="async" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="gallery/DSC00363.webp" alt="Ảnh cưới Việt và Thương 7" loading="lazy" decoding="async" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="gallery/DSC00376.webp" alt="Ảnh cưới Việt và Thương 8" loading="lazy" decoding="async" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="gallery/DSC00400.webp" alt="Ảnh cưới Việt và Thương 9" loading="lazy" decoding="async" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="gallery/DSC00445.webp" alt="Ảnh cưới Việt và Thương 10" loading="lazy" decoding="async" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="gallery/DSC00501.webp" alt="Ảnh cưới Việt và Thương 11" loading="lazy" decoding="async" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="gallery/DSC09516.webp" alt="Ảnh cưới Việt và Thương 12" loading="lazy" decoding="async" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="gallery/DSC09586.webp" alt="Ảnh cưới Việt và Thương 13" loading="lazy" decoding="async" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="gallery/DSC09603.webp" alt="Ảnh cưới Việt và Thương 14" loading="lazy" decoding="async" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="gallery/DSC09694.webp" alt="Ảnh cưới Việt và Thương 15" loading="lazy" decoding="async" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="gallery/DSC09712.webp" alt="Ảnh cưới Việt và Thương 16" loading="lazy" decoding="async" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="gallery/DSC09808.webp" alt="Ảnh cưới Việt và Thương 17" loading="lazy" decoding="async" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="gallery/DSC09810.webp" alt="Ảnh cưới Việt và Thương 18" loading="lazy" decoding="async" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="gallery/DSC09853.webp" alt="Ảnh cưới Việt và Thương 19" loading="lazy" decoding="async" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="gallery/DSC09869.webp" alt="Ảnh cưới Việt và Thương 20" loading="lazy" decoding="async" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="gallery/DSC09882.webp" alt="Ảnh cưới Việt và Thương 21" loading="lazy" decoding="async" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="gallery/DSC09929.webp" alt="Ảnh cưới Việt và Thương 22" loading="lazy" decoding="async" draggable="false"></figure>
+            <figure class="gallery-slide-item"><img src="gallery/DSC09981.webp" alt="Ảnh cưới Việt và Thương 23" loading="lazy" decoding="async" draggable="false"></figure>
           </div>
           <button class="gallery-arrow gallery-arrow-prev" type="button" aria-label="Ảnh trước">&lt;</button>
           <button class="gallery-arrow gallery-arrow-next" type="button" aria-label="Ảnh tiếp theo">&gt;</button>
         </div>
-        <div class="gallery-dots" aria-label="Chọn ảnh">
-          <button class="gallery-dot is-active" type="button" aria-label="Ảnh 1" aria-current="true"></button>
-          <button class="gallery-dot" type="button" aria-label="Ảnh 2"></button>
-          <button class="gallery-dot" type="button" aria-label="Ảnh 3"></button>
-          <button class="gallery-dot" type="button" aria-label="Ảnh 4"></button>
-          <button class="gallery-dot" type="button" aria-label="Ảnh 5"></button>
-          <button class="gallery-dot" type="button" aria-label="Ảnh 6"></button>
-          <button class="gallery-dot" type="button" aria-label="Ảnh 7"></button>
-          <button class="gallery-dot" type="button" aria-label="Ảnh 8"></button>
-          <button class="gallery-dot" type="button" aria-label="Ảnh 9"></button>
-          <button class="gallery-dot" type="button" aria-label="Ảnh 10"></button>
-          <button class="gallery-dot" type="button" aria-label="Ảnh 11"></button>
-        </div>
+        <p class="gallery-counter" id="gallery-counter">1 / 23</p>
         <div class="gallery-footer">
           <img class="gallery-footer-flower" loading="lazy" decoding="async" src="Hoa.webp" alt="" draggable="false">
         </div>
@@ -1619,12 +1593,13 @@
 
     const galleryTrack = document.querySelector("#gallery-track");
     const galleryCarousel = document.querySelector("#gallery-carousel");
-    const galleryDots = Array.from(document.querySelectorAll(".gallery-dot"));
-    const gallerySlideCount = galleryDots.length;
+    const galleryCounter = document.querySelector("#gallery-counter");
     let galleryIndex = 0;
     let galleryTouchStartX = null;
 
     const galleryImages = Array.from(galleryTrack.querySelectorAll("img"));
+
+    const gallerySlideCount = galleryImages.length;
 
     function showGallerySlide(index) {
       galleryIndex = (index + gallerySlideCount) % gallerySlideCount;
@@ -1632,12 +1607,7 @@
         galleryImages[(galleryIndex + offset + gallerySlideCount) % gallerySlideCount].loading = "eager";
       });
       galleryTrack.style.transform = `translateX(${-galleryIndex * 100}%)`;
-      galleryDots.forEach((dot, dotIndex) => {
-        const isActive = dotIndex === galleryIndex;
-        dot.classList.toggle("is-active", isActive);
-        if (isActive) dot.setAttribute("aria-current", "true");
-        else dot.removeAttribute("aria-current");
-      });
+      galleryCounter.textContent = `${galleryIndex + 1} / ${gallerySlideCount}`;
     }
 
     document.querySelector(".gallery-arrow-prev").addEventListener("click", () => {
@@ -1646,10 +1616,6 @@
 
     document.querySelector(".gallery-arrow-next").addEventListener("click", () => {
       showGallerySlide(galleryIndex + 1);
-    });
-
-    galleryDots.forEach((dot, dotIndex) => {
-      dot.addEventListener("click", () => showGallerySlide(dotIndex));
     });
 
     galleryCarousel.addEventListener("touchstart", (event) => {
@@ -1706,8 +1672,8 @@
       videoStage.classList.add("is-opening");
       // Gọi play trong cùng thao tác chạm để Safari nhận kích hoạt từ người dùng.
       playOpeningVideo();
-      // Tạm tắt tự phát nhạc. Đổi thành true để bật lại; khách vẫn bật được bằng nút nhạc.
-      const AUTO_PLAY_MUSIC = false;
+      // Tự phát nhạc khi mở thiệp. Đổi thành false để tắt; khách vẫn tắt được bằng nút nhạc.
+      const AUTO_PLAY_MUSIC = true;
       if (AUTO_PLAY_MUSIC) setMusicEnabled(true);
 
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
