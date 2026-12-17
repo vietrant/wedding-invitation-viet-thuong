@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <link rel="preload" as="image" href="zalo-intro.webp">
+  <link rel="preload" as="image" href="zalo-intro-hq.webp">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#F6F0ED">
   <link rel="preload" as="image" href="d1.webp" fetchpriority="high">
@@ -1743,7 +1743,7 @@
     function playOpeningVideo() {
       openingVideoUnavailable = false;
       errorMessage.hidden = true;
-      video.src = "zalo-intro.webp";
+      video.src = "zalo-intro-hq.webp";
     }
 
     function startInvitation() {
@@ -1792,9 +1792,7 @@
     video.addEventListener("error", showOpeningVideoError);
     video.addEventListener("load", () => { errorMessage.hidden = true; });
 
-    const loopImage = new Image();
-    loopImage.src = "zalo-loop.webp";
-    function showLoop() { withLoveVideo.src = loopImage.src; }
+    function showLoop() { withLoveVideo.src = "zalo-loop.webp"; }
     if ("IntersectionObserver" in window) {
       const observer = new IntersectionObserver(([entry]) => {
         if (entry.intersectionRatio < 0.25) return;
