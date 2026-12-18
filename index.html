@@ -957,6 +957,78 @@
       height: auto;
     }
 
+    .wishes-slide {
+      aspect-ratio: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12cqw 8cqw 24cqw;
+      color: #6e111b;
+      background: #e6e4df url("beige-canvas.webp") top center / max(100%, 56.25svh) auto repeat-y;
+      font-family: "Old Standard TT", Georgia, serif;
+      text-align: center;
+    }
+
+    .wishes-slide[hidden],
+    .wishes-more[hidden] {
+      display: none;
+    }
+
+    .wishes-title {
+      margin: 0 0 6cqw;
+      font: 400 15cqw/1.2 "Corinthia", cursive;
+    }
+
+    .wishes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .wishes-list li {
+      padding: 14px 18px;
+      border: 1px solid rgba(110, 17, 27, .25);
+      border-radius: 14px;
+      background: rgba(255, 253, 251, .82);
+      font-size: 15px;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+    }
+
+    .wishes-list p {
+      margin: 0;
+      white-space: pre-line;
+    }
+
+    .wishes-list strong {
+      display: block;
+      margin-top: 6px;
+      font-size: 14px;
+    }
+
+    .wishes-empty {
+      margin: 0;
+      font-size: 4cqw;
+      line-height: 1.6;
+    }
+
+    .wishes-more {
+      min-height: 44px;
+      margin-top: 16px;
+      padding: 0 28px;
+      border: 1px solid #6e111b;
+      border-radius: 999px;
+      color: #6e111b;
+      background: transparent;
+      font: 700 15px/1 Georgia, "Times New Roman", serif;
+      cursor: pointer;
+    }
+
     .rsvp-slide {
       aspect-ratio: auto;
       display: flex;
@@ -1482,7 +1554,7 @@
             <option value="5">5 người</option>
           </select>
         </label>
-        <label class="rsvp-field">Lời chúc (không bắt buộc)
+        <label class="rsvp-field">Lời chúc (không bắt buộc, sẽ hiện trên thiệp)
           <textarea name="wish" rows="3" maxlength="500"></textarea>
         </label>
         <input class="rsvp-trap" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -1497,6 +1569,13 @@
         <p class="thanks-title">Thank you!</p>
         <p class="thanks-note"><span class="thanks-first-line">Cảm ơn bạn đã hiện diện và chia sẻ</span><br>niềm vui cùng chúng mình.<br>Sự có mặt của bạn là món quà ý nghĩa nhất.</p>
       </div>
+    </section>
+    <section class="slide wishes-slide" aria-label="Lời chúc từ mọi người" hidden>
+      <svg class="collage-stitch" aria-hidden="true"><rect x="0" y="0" width="100%" height="100%"/></svg>
+      <h2 class="wishes-title">Lời chúc</h2>
+      <p class="wishes-empty">Hãy là người đầu tiên gửi lời chúc đến chúng mình nhé.</p>
+      <ul class="wishes-list"></ul>
+      <button class="wishes-more" type="button" hidden>Xem thêm</button>
     </section>
   </main>
 
@@ -1602,7 +1681,7 @@
         [".calendar-title, .calendar-year", (i) => i * 0.15],
         [".calendar-grid > *", (i) => 0.3 + Math.floor(i / 7) * 0.12],
         [".countdown-unit", (i) => i * 0.12],
-        [".collage > :not(.collage-rose), .thanks-text > *, .rsvp-title, .rsvp-note, .rsvp-form, .gift-button", (i) => i * 0.15]
+        [".collage > :not(.collage-rose), .thanks-text > *, .rsvp-title, .rsvp-note, .rsvp-form, .gift-button, .wishes-title", (i) => i * 0.15]
       ].forEach(([selector, delay]) => {
         document.querySelectorAll(selector).forEach((element, index) => {
           element.classList.add("scroll-reveal-line");
@@ -1868,6 +1947,42 @@
     const rsvpStatus = rsvpForm.querySelector(".rsvp-status");
     if (RSVP_ENDPOINT) rsvpForm.closest(".rsvp-slide").hidden = false;
 
+    // Trang lời chúc: đọc từ cùng Google Apps Script. Script chưa có doGet thì trang được ẩn.
+    const wishesSlide = document.querySelector(".wishes-slide");
+    const wishesList = wishesSlide.querySelector(".wishes-list");
+    const wishesMore = wishesSlide.querySelector(".wishes-more");
+    let waitingWishes = [];
+
+    function wishItem({ name, wish }) {
+      const item = document.createElement("li");
+      const text = document.createElement("p");
+      const author = document.createElement("strong");
+      text.textContent = wish;
+      author.textContent = name;
+      item.append(text, author);
+      return item;
+    }
+
+    function showMoreWishes() {
+      wishesList.append(...waitingWishes.splice(0, 8).map(wishItem));
+      wishesMore.hidden = waitingWishes.length === 0;
+    }
+
+    wishesMore.addEventListener("click", showMoreWishes);
+
+    if (RSVP_ENDPOINT) {
+      fetch(RSVP_ENDPOINT)
+        .then((response) => response.json())
+        .then((result) => {
+          if (!result.ok || !Array.isArray(result.wishes)) return;
+          waitingWishes = result.wishes.slice();
+          wishesSlide.querySelector(".wishes-empty").hidden = waitingWishes.length > 0;
+          showMoreWishes();
+          wishesSlide.hidden = false;
+        })
+        .catch(() => {});
+    }
+
     rsvpForm.addEventListener("change", (event) => {
       if (event.target.name === "attend") rsvpGuests.hidden = event.target.value === "no";
     });
@@ -1889,6 +2004,11 @@
           ? "Cảm ơn bạn! Hẹn gặp bạn ngày 27/12."
           : "Cảm ơn bạn đã báo cho chúng mình.";
         rsvpButton.textContent = "Đã gửi";
+        const wish = (data.get("wish") || "").trim();
+        if (wish && !wishesSlide.hidden) {
+          wishesList.prepend(wishItem({ name: data.get("name").trim(), wish }));
+          wishesSlide.querySelector(".wishes-empty").hidden = true;
+        }
       } catch (error) {
         rsvpStatus.textContent = "Chưa gửi được. Bạn thử lại giúp chúng mình nhé.";
         rsvpButton.disabled = false;
