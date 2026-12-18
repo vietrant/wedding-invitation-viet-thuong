@@ -962,35 +962,44 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 12cqw 8cqw 24cqw;
+      height: 100vh;
+      height: 100svh;
+      padding: 7cqw 8cqw 0;
       color: #6e111b;
       background: #e6e4df url("beige-canvas.webp") top center / max(100%, 56.25svh) auto repeat-y;
       font-family: "Old Standard TT", Georgia, serif;
       text-align: center;
     }
 
-    .wishes-slide[hidden],
-    .wishes-more[hidden] {
+    .wishes-slide[hidden] {
       display: none;
     }
 
     .wishes-title {
-      margin: 0 0 6cqw;
+      margin: 0 0 3cqw;
       font: 400 15cqw/1.2 "Corinthia", cursive;
     }
 
+    /* Lời chúc bay từ dưới lên rồi mờ dần ở mép trên. */
     .wishes-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      position: relative;
+      flex: 1;
       width: 100%;
+      min-height: 0;
       margin: 0;
       padding: 0;
+      overflow: hidden;
       list-style: none;
+      -webkit-mask-image: linear-gradient(transparent, #000 28%, #000 92%, transparent);
+      mask-image: linear-gradient(transparent, #000 28%, #000 92%, transparent);
     }
 
     .wishes-list li {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      will-change: transform;
       padding: 14px 18px;
       border: 1px solid rgba(110, 17, 27, .25);
       border-radius: 14px;
@@ -1007,7 +1016,7 @@
 
     .wishes-list strong {
       display: block;
-      margin-top: 6px;
+      margin-bottom: 6px;
       font-size: 14px;
     }
 
@@ -1015,18 +1024,6 @@
       margin: 0;
       font-size: 4cqw;
       line-height: 1.6;
-    }
-
-    .wishes-more {
-      min-height: 44px;
-      margin-top: 16px;
-      padding: 0 28px;
-      border: 1px solid #6e111b;
-      border-radius: 999px;
-      color: #6e111b;
-      background: transparent;
-      font: 700 15px/1 Georgia, "Times New Roman", serif;
-      cursor: pointer;
     }
 
     .rsvp-slide {
@@ -1575,7 +1572,6 @@
       <h2 class="wishes-title">Lời chúc</h2>
       <p class="wishes-empty">Hãy là người đầu tiên gửi lời chúc đến chúng mình nhé.</p>
       <ul class="wishes-list"></ul>
-      <button class="wishes-more" type="button" hidden>Xem thêm</button>
     </section>
   </main>
 
@@ -1950,34 +1946,74 @@
     // Trang lời chúc: đọc từ cùng Google Apps Script. Script chưa có doGet thì trang được ẩn.
     const wishesSlide = document.querySelector(".wishes-slide");
     const wishesList = wishesSlide.querySelector(".wishes-list");
-    const wishesMore = wishesSlide.querySelector(".wishes-more");
-    let waitingWishes = [];
+    const wishes = [];
+    const flyingWishes = [];
+    const WISH_SPEED = 38; // px mỗi giây
+    const WISH_GAP = 14;
+    let nextWish = 0;
+    let wishFrame = 0;
+    let wishTime = 0;
 
     function wishItem({ name, wish }) {
       const item = document.createElement("li");
-      const text = document.createElement("p");
       const author = document.createElement("strong");
-      text.textContent = wish;
+      const text = document.createElement("p");
       author.textContent = name;
-      item.append(text, author);
+      text.textContent = wish;
+      item.append(author, text);
       return item;
     }
 
-    function showMoreWishes() {
-      wishesList.append(...waitingWishes.splice(0, 8).map(wishItem));
-      wishesMore.hidden = waitingWishes.length === 0;
+    function launchWish(y) {
+      const wish = wishes[nextWish % wishes.length];
+      // Ít lời chúc thì đợi lời đó bay hết rồi mới hiện lại, tránh trùng trên màn hình.
+      if (!wish || flyingWishes.some((flying) => flying.wish === wish)) return false;
+      nextWish = (nextWish + 1) % wishes.length;
+      const item = wishItem(wish);
+      item.style.transform = `translateY(${y}px)`;
+      wishesList.append(item);
+      flyingWishes.push({ wish, item, y, height: item.offsetHeight });
+      return true;
     }
 
-    wishesMore.addEventListener("click", showMoreWishes);
+    function flyWishes(now) {
+      const step = wishTime ? Math.min(now - wishTime, 100) / 1000 * WISH_SPEED : 0;
+      wishTime = now;
+      flyingWishes.forEach((flying) => {
+        flying.y -= step;
+        flying.item.style.transform = `translateY(${flying.y}px)`;
+      });
+      while (flyingWishes.length && flyingWishes[0].y + flyingWishes[0].height < 0) {
+        flyingWishes.shift().item.remove();
+      }
+      const last = flyingWishes[flyingWishes.length - 1];
+      const bottom = wishesList.clientHeight;
+      if (!last || last.y + last.height + WISH_GAP <= bottom) launchWish(bottom);
+      wishFrame = window.requestAnimationFrame(flyWishes);
+    }
+
+    // Chỉ chạy khi trang lời chúc đang nằm trên màn hình.
+    new IntersectionObserver(([entry]) => {
+      window.cancelAnimationFrame(wishFrame);
+      wishTime = 0;
+      if (!entry.isIntersecting || !wishes.length) return;
+      // Lần đầu xếp sẵn vài lời để trang không bị trống.
+      if (!flyingWishes.length) {
+        let y = wishesList.clientHeight * 0.3;
+        while (y < wishesList.clientHeight && launchWish(y)) {
+          y += flyingWishes[flyingWishes.length - 1].height + WISH_GAP;
+        }
+      }
+      wishFrame = window.requestAnimationFrame(flyWishes);
+    }, { threshold: 0.1 }).observe(wishesSlide);
 
     if (RSVP_ENDPOINT) {
       fetch(RSVP_ENDPOINT)
         .then((response) => response.json())
         .then((result) => {
           if (!result.ok || !Array.isArray(result.wishes)) return;
-          waitingWishes = result.wishes.slice();
-          wishesSlide.querySelector(".wishes-empty").hidden = waitingWishes.length > 0;
-          showMoreWishes();
+          wishes.push(...result.wishes);
+          wishesSlide.querySelector(".wishes-empty").hidden = wishes.length > 0;
           wishesSlide.hidden = false;
         })
         .catch(() => {});
@@ -2006,7 +2042,8 @@
         rsvpButton.textContent = "Đã gửi";
         const wish = (data.get("wish") || "").trim();
         if (wish && !wishesSlide.hidden) {
-          wishesList.prepend(wishItem({ name: data.get("name").trim(), wish }));
+          // Lời vừa gửi sẽ bay lên đầu tiên.
+          wishes.splice(nextWish, 0, { name: data.get("name").trim(), wish });
           wishesSlide.querySelector(".wishes-empty").hidden = true;
         }
       } catch (error) {
